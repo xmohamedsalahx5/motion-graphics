@@ -1,5 +1,5 @@
 """objects.py JOB [first last] -> renders the 3D objects of the sample with Blender's own engine (pip package "bpy"), as PNG with alpha.
-JOB: mic | play | cube | ring | ball | pill.  Frames that already exist are kept, so a stopped render can go on.  --still N,N: only those frames."""
+JOB: mic | play | pen | cube | ring | ball | pill.  Frames that already exist are kept, so a stopped render can go on.  --still N,N: only those frames."""
 import bpy, math, sys, os, time
 from mathutils import Vector
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'build', '3d')
@@ -78,6 +78,18 @@ elif JOB == 'play':       # frame 0 = film time 2.30
     o = bpy.data.objects.new('tri', c); S.collection.objects.link(o); c.materials.append(BLUE); o.rotation_euler = (R(90), 0, 0); o.location = (-.12, 0, 0); o.parent = root
     key(root, 'rotation_euler', 2, lambda t: R(-385 + 360 * out(t / 1.0, 3) + 44 * (.5 - .5 * math.cos(math.pi * min(max((t - .5) / 2.2, 0), 1)))), N)
     key(root, 'rotation_euler', 0, lambda t: R(-10 + 22 * out(t / 1.1, 3) - ring_down(t - .7, 7, 1.5, .4)), N)
+elif JOB == 'pen':        # nib with its tip at the origin, swinging gently; 1.6 s loop. Tip = pixel (180, 368) of 360x420
+    N = 96; stage(360, 420, 3.2, 1.2, 0); root = empty('root'); bz = lambda a, b, c, d, u: tuple((1 - u) ** 3 * a[k] + 3 * (1 - u) ** 2 * u * b[k] + 3 * (1 - u) * u * u * c[k] + u ** 3 * d[k] for k in (0, 1))
+    side = [bz((.05, .06), (.18, .45), (.62, .75), (.62, 1.25), i / 24) for i in range(25)] + [bz((.62, 1.25), (.62, 1.55), (.46, 1.75), (.42, 1.98), i / 12) for i in range(1, 13)]
+    def plate(name, P, m, ext, bev, y=0):
+        c = bpy.data.curves.new(name, 'CURVE'); c.dimensions = '2D'; c.fill_mode = 'BOTH'; c.extrude = ext; c.bevel_depth = bev; c.bevel_resolution = 6; c.offset = -bev; q = c.splines.new('POLY'); q.points.add(len(P) - 1); q.use_cyclic_u = True
+        for a, b in zip(q.points, P): a.co = (*b, 0, 1)
+        o = bpy.data.objects.new(name, c); S.collection.objects.link(o); c.materials.append(m); o.rotation_euler = (R(90), 0, 0); o.location = (0, y, 0); o.parent = root
+    circ = lambda x, z, r: [(x + r * math.cos(2 * math.pi * i / 40), z + r * math.sin(2 * math.pi * i / 40)) for i in range(40)]
+    plate('nib', side + [(-x, z) for x, z in side[::-1]], PAPER, .10, .05)
+    plate('hole', circ(0, 1.2, .13), INK, .165, .004); plate('slit', [(.014, .22), (.014, 1.2), (-.014, 1.2), (-.014, .22)], INK, .160, .001)
+    plate('cap', [(.58, 1.92), (.58, 2.34), (-.58, 2.34), (-.58, 1.92)], LIME, .20, .08)
+    key(root, 'rotation_euler', 2, lambda t: R(24 * math.sin(2 * math.pi * t / 1.6)), N)
 else:                     # small tumbling loops, 1.6 s, seamless because of the object's symmetry
     N = 96; stage(300, 300, 2.7, 0, 18); root = empty('root')
     if JOB == 'cube':
