@@ -81,11 +81,11 @@ elif JOB == 'play':       # frame 0 = film time 2.30
 else:                     # small tumbling loops, 1.6 s, seamless because of the object's symmetry
     N = 96; stage(300, 300, 2.7, 0, 18); root = empty('root')
     if JOB == 'cube':
-        bpy.ops.mesh.primitive_cube_add(size=1.35); o = bpy.context.object; b = o.modifiers.new('b', 'BEVEL'); b.width = .2; b.segments = 8; o.data.materials.append(LIME); smooth(o); o.parent = root; root.rotation_euler = (R(28), R(18), 0); key(o, 'rotation_euler', 2, lambda t: R(90) * t / 1.6, N)
+        bpy.ops.mesh.primitive_cube_add(size=1.35); o = bpy.context.object; b = o.modifiers.new('b', 'BEVEL'); b.width = .2; b.segments = 8; o.data.materials.append(TERRA); smooth(o); o.parent = root; root.rotation_euler = (R(28), R(18), 0); key(o, 'rotation_euler', 2, lambda t: R(90) * t / 1.6, N)
     if JOB == 'ring':
-        o = tube('ring', [(.62 * math.cos(a), .62 * math.sin(a), 0) for a in (2 * math.pi * i / 96 for i in range(96))], .235, TERRA, root, True); root.rotation_euler = (R(20), R(25), 0); key(o, 'rotation_euler', 0, lambda t: R(60 + 180 * t / 1.6), N)
+        o = tube('ring', [(.62 * math.cos(a), .62 * math.sin(a), 0) for a in (2 * math.pi * i / 96 for i in range(96))], .235, SKY, root, True); root.rotation_euler = (R(20), R(25), 0); key(o, 'rotation_euler', 0, lambda t: R(60 + 180 * t / 1.6), N)
     if JOB == 'ball': N = 1; lathe('ball', capsule(.85, 0, -90, 90, 48), INK, par=root)
-    if JOB == 'pill': o = lathe('pill', capsule(.38, .5, -90, 90, 48), SKY, par=root); root.rotation_euler = (0, R(30), 0); key(o, 'rotation_euler', 0, lambda t: R(180 * t / 1.6), N)
+    if JOB == 'pill': o = lathe('pill', capsule(.38, .5, -90, 90, 48), TERRA, par=root); root.rotation_euler = (0, R(30), 0); key(o, 'rotation_euler', 0, lambda t: R(180 * t / 1.6), N)
 
 w = bpy.data.worlds.new('w'); S.world = w; w.use_nodes = True; bg = next(n for n in w.node_tree.nodes if n.type == 'BACKGROUND'); bg.inputs[0].default_value = (.86, .9, 1, 1); bg.inputs[1].default_value = .55
 S.render.engine = 'CYCLES'; C = S.cycles; C.samples = 20; C.use_adaptive_sampling = True; C.adaptive_threshold = .05; C.use_denoising = True; C.max_bounces = 4; C.caustics_reflective = C.caustics_refractive = False

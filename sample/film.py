@@ -1,7 +1,7 @@
 """film.py MODE -> the 5 s sample. MODE: stills 0.5,1.2 (contact sheet in build/) | film (out/sample.mp4). 1080x1920, 60 fps, motion blur from sub-frames."""
 import sys, os, math, subprocess, numpy as np, skia
 H = os.path.dirname(os.path.abspath(__file__)); __file__ = os.path.abspath(__file__); os.chdir(os.path.join(H, "..")); sys.path.insert(0, "engine"); from type_ar import Word
-W_, H_, FPS, DUR, SUB = 1080, 1920, 60, 5.0, 6
+W_, H_, FPS, DUR, SUB = 1080, 1920, 60, 5.0, 14
 hx = lambda h: skia.Color(*(int(h[i:i + 2], 16) for i in (0, 2, 4)))
 INK, PAPER, BLUE, LIME, SKY, TERRA = map(hx, ('0B0B0D', 'F4F4F0', '2340FF', 'D4FF2E', '8EA0FF', 'E0683F'))
 MZ, PX = 'fonts/MarkaziText.ttf', 'fonts/IBMPlexSansArabic-Bold.ttf'
@@ -44,7 +44,7 @@ def rise(c, word, x, y, t, t0, col, d=0, t1=99, clip=None):   # x = centre. The 
 
 w1, W1 = Word('ابدأ', PX, 92), Word('بصـوتك', MZ, 300, 700)
 w2, W2 = Word('وحوّله', PX, 92), Word('لحركـة', MZ, 300, 700)
-GX, GY = 540, 1500                     # where the microphone stands
+GX, GY = 540, 1560                     # where the microphone stands
 LAND, JUMP, CUT, POP = .45, 2.05, 2.34, 2.30
 
 def s1(c, t):
@@ -56,32 +56,32 @@ def s1(c, t):
         q = (t - t0) / .8
         if 0 < q < 1:
             r = 190 + 330 * E['out'](q)
-            for s in (0, 180): p = P(LIME, (1 - q) * .95, StrokeWidth=11 * (1 - .6 * q), Style=skia.Paint.kStroke_Style, StrokeCap=skia.Paint.kRound_Cap); c.drawArc(skia.Rect.MakeXYWH(GX - r, 990 - r, 2 * r, 2 * r), s - 27, 54, False, p)
+            for s in (0, 180): p = P(LIME, (1 - q) * .95, StrokeWidth=11 * (1 - .6 * q), Style=skia.Paint.kStroke_Style, StrokeCap=skia.Paint.kRound_Cap); c.drawArc(skia.Rect.MakeXYWH(GX - r, 1060 - r, 2 * r, 2 * r), s - 27, 54, False, p)
     up = kf(t, (.10, -1700), (LAND, 0, 'fall'), (LAND + .13, -46, 'out'), (LAND + .25, 0, 'fall'), (JUMP - .16, 0), (JUMP, 0), (JUMP + .30, -2000, 'inn'))
     sq = kf(t, (LAND - .001, 1.05), (LAND + .05, .88, 'out'), (LAND + .16, 1.04, 'out'), (LAND + .32, 1, 'out'), (JUMP - .20, 1), (JUMP - .02, .82, 'out'), (JUMP + .08, 1.12, 'out'))
-    near = max(0, 1 + up / 700); shadow(c, GX, GY + 6, 560 * (.5 + .5 * near), .17, hx('0A1C9E'), .75 * near, 16)
+    near = max(0, 1 + up / 700); shadow(c, GX, GY + 6, 490 * (.5 + .5 * near), .17, hx('0A1C9E'), .75 * near, 16)
     q = kf(t, (JUMP + .02, 0), (CUT, 1, 'expo'))     # the last wave opens into the next background
     if q > 0: ellipse(c, GX, GY - 460 * q, 60 + 3300 * q, .21 + .95 * q, PAPER)
-    sprite(c, 'mic', min(141, max(0, t * 60)), GX, GY + up, 1.12 * (2 - sq), 1.12 * sq, ay=879 / 960)
+    sprite(c, 'mic', min(141, max(0, t * 60)), GX, GY + up, .96 * (2 - sq), .96 * sq, ay=879 / 960)
     k = kf(t, (1.18, 0), (1.72, 215, 'kash'), (2.02, 200, 'linr'))
     if t < CUT:
         rise(c, w1, 540, 352, t, .62, PAPER, t1=1.93); rise(c, W1, 540, 610, t, .84, LIME, k, t1=1.96)
 
-SAT = (('cube', -330, -330, 1.02, 14, 0), ('ring', 345, -250, .92, -10, .06), ('ball', 350, 285, .62, 8, .12), ('pill', -345, 300, .98, -12, .03))
+SAT = (('cube', -350, -345, .98, 14, 0), ('ring', 355, -300, .92, -10, .06), ('ball', 345, 330, .66, 8, .12), ('pill', -355, 335, .92, -12, .03))
 def s2(c, t):
     c.clear(PAPER); disc(c, LIME, kf(t, (2.3, 300), (5, 470, 'linr')), 1190, kf(t, (CUT, 0), (CUT + .55, 600, 'out')), .95); u = t - POP; y0 = 1160
     s = kf(t, (POP, 0), (POP + .42, 1.10, 'out'), (POP + .72, 1.0, 'back'), (5.0, 1.05, 'linr')); fl = 14 * math.sin(u * 2.4)
-    shadow(c, 540, 1660, 520 * min(1, s) - fl * 2, .12, hx('5A7300'), .30 * min(1, s), 26)
+    shadow(c, 540, 1640, 440 * min(1, s) - fl * 2, .12, hx('5A7300'), .30 * min(1, s), 26)
     HIT = 3.12                          # kashida opens and the objects shoot out from behind
     def sat(front):
         for j, x, y, z, r, dl in SAT:
-            if (j in ('ball',)) != front: continue
+            if front: continue
             q = kf(t, (HIT + dl, 0), (HIT + dl + .50, 1.10, 'out'), (HIT + dl + .85, 1, 'back'));
             if q <= 0: continue
             n = 1 if j == 'ball' else 96; f = int((t * 60 + dl * 500) % n); w = t * 1.9 + dl * 40
             sprite(c, j, f, 540 + x * q + 9 * math.cos(w), y0 + y * q + 16 * math.sin(w), z * min(1, .25 + q * .75), rot=r * math.sin(w * .6))
     sat(False); pu = 1 + .05 * kf(t, (HIT - .10, 0), (HIT, -1, 'out'), (HIT + .10, 1, 'out'), (HIT + .4, 0, 'out'))
-    sprite(c, 'play', min(162, max(0, u * 60)), 540, y0 + fl, s * pu * .96); sat(True)
+    sprite(c, 'play', min(162, max(0, u * 60)), 540, y0 + fl, s * pu * .80); sat(True)
     k = kf(t, (3.10, 0), (3.62, 235, 'kash'), (5.0, 262, 'linr'))
     rise(c, w2, 540, 352, t, 2.52, INK); rise(c, W2, 540, 610, t, 2.76, BLUE, k)
 
