@@ -97,7 +97,9 @@ def layers(f):
     a=cv2.imread(MT+'/%05d.png'%f,0); a=np.full(im.shape[:2],0,np.uint8) if a is None else a; a=cv2.resize(cv2.GaussianBlur(a.astype(np.float32)/255,(0,0),.8),None,fx=2,fy=2,interpolation=cv2.INTER_CUBIC); a=np.clip((a-.3)/.5,0,1)[...,None]
     mk=lambda x:skia.Image.fromarray(x.copy(),colorType=skia.kBGRA_8888_ColorType); full=mk(np.dstack([q,np.full(q.shape[:2],255,np.uint8)])); man=mk(np.dstack([(q*a).astype(np.uint8),(a*255).astype(np.uint8)])); return full,man,kd
 def who(c,t,z=1.1,dx=0,dy=0,rz=0,behind=None,dim=1.,sat=1.,zb=None):
-    f=Q.srcf(t); full,man,kd=layers(f); cx,cy=(.42,.0) if kd=='guest' else(.255,.12); z=z*(1 if kd=='guest' else 1.22); h=1440.
+    f=Q.srcf(t)
+    if Q.kind(f)=='host': f=next(g for d in range(1,50) for g in (Q.srcf(max(0,t-d/25)),Q.srcf(t+d/25)) if Q.kind(g)!='host')   # never the interviewer, not even for one frame
+    full,man,kd=layers(f); cx,cy=(.42,.0) if kd=='guest' else(.255,.12); z=z*(1 if kd=='guest' else 1.22); h=1440.
     def lay(im,z,p):
         ch=h/z; cw=ch*W/HH; x0=min(max(cx*2560-cw/2,0),2560-cw); y0=min(max(cy*h,0),h-ch); c.drawImageRect(im,skia.Rect.MakeXYWH(x0,y0,cw,ch),skia.Rect.MakeXYWH(0,0,W,HH),CUB,p)
     c.save(); c.translate(540+dx,960+dy); c.rotate(rz); k=1+.035*(abs(rz)>.01 or abs(dx)<60 and abs(dx)+abs(dy)>1); c.scale(k,k); c.translate(-540,-960); p=skia.Paint()

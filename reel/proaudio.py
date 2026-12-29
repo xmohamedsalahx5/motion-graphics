@@ -1,6 +1,6 @@
-"""proaudio.py CUTWAV OUT : voice and sound design for the rebuilt opening (18.3 s)."""
+"""proaudio.py CUTWAV OUT : voice and sound design for the rebuilt opening (18.3 s), or the whole reel when given its length."""
 import sys, os, subprocess, numpy as np, soundfile as sf; H=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,H+'/../engine'); import sound as S; from scipy import signal
-SR=48000; D=18.3; src,o=sys.argv[1:3]; v=o+'.voice.wav'; subprocess.run(['ffmpeg','-v','error','-y','-i',src,'-t',str(D),'-ac','1','-af','highpass=f=75,equalizer=f=3500:t=q:w=1.2:g=2,acompressor=threshold=-22dB:ratio=3:attack=6:release=120:makeup=3,loudnorm=I=-15:TP=-2','-ar',str(SR),v],check=True); x,_=sf.read(v); S.cue(0,x,20*np.log10(np.abs(x).max()))
+SR=48000; src,o=sys.argv[1:3]; D=float(sys.argv[3]) if len(sys.argv)>3 else 18.3; v=o+'.voice.wav'; subprocess.run(['ffmpeg','-v','error','-y','-i',src,'-t',str(D),'-ac','1','-af','highpass=f=75,equalizer=f=3500:t=q:w=1.2:g=2,acompressor=threshold=-22dB:ratio=3:attack=6:release=120:makeup=3,loudnorm=I=-15:TP=-2','-ar',str(SR),v],check=True); x,_=sf.read(v); S.cue(0,x,20*np.log10(np.abs(x).max()))
 T=lambda d:np.arange(int(d*SR))/SR
 def boom(d=.9,f=48,drive=2.4): t=T(d); return np.tanh(drive*np.sin(2*np.pi*(f*t+70*(1-np.exp(-t*26))/26*2.2))*np.exp(-t*5.2))+.25*S.bp(S.nz(d),900,5200)*np.exp(-t*60)
 def swoosh(d,a,b,peak=.6,pan=0): return S.air(d,a,b,peak)
@@ -29,7 +29,8 @@ n=int(D*SR); t=np.arange(n)/SR; b=np.zeros(n); q=60/96
 for i in range(int(D/q*2)):
     a=int(i*q/2*SR); u=T(.28); f=(55,55,65.4,49)[(i//16)%4]; m=min(len(u),n-a); y=np.tanh(1.6*signal.sawtooth(2*np.pi*f*u))*np.exp(-u*(11 if i%2 else 7)); y=signal.sosfilt(signal.butter(2,420,fs=SR,output='sos'),y); b[a:a+m]+=y[:m]*(.9 if i%4==0 else .5)
     h=S.bp(S.nz(.05),6000,14000)*np.exp(-T(.05)*80); m=min(len(h),n-a); b[a:a+m]+=.10*h[:m]*(i%2)
-for i,ch in enumerate(((110,130.8,164.8),(110,130.8,164.8),(130.8,164.8,196),(98,123.5,146.8))*3):
+for i,ch in enumerate(((110,130.8,164.8),(110,130.8,164.8),(130.8,164.8,196),(98,123.5,146.8))*12):
     a=int(i*8*q/2*2*SR/2)
     if a<n: u=T(8*q/2); m=min(len(u),n-a); b[a:a+m]+=(sum(np.sin(2*np.pi*f*u+.4*np.sin(2*np.pi*.3*u)) for f in ch)*.09*np.sin(np.pi*u/u[-1]))[:m]
-env=signal.sosfiltfilt(signal.butter(1,3,fs=SR,output='sos'),np.abs(x[:n] if len(x)>=n else np.pad(x,(0,n-len(x))))); b*=1-.5*np.clip(env/np.percentile(env,85),0,1); b*=np.clip((D-t)/.6,0,1); S.cue(0,b,-17); S.mix(o,D)
+env=signal.sosfiltfilt(signal.butter(1,3,fs=SR,output='sos'),np.abs(x[:n] if len(x)>=n else np.pad(x,(0,n-len(x))))); b*=1-.5*np.clip(env/np.percentile(env,85),0,1); b*=np.clip((D-t)/.6,0,1); exec(open(H+'/filmcues.py').read()) if D>20 else None
+S.cue(0,b,-17); S.mix(o,D)
