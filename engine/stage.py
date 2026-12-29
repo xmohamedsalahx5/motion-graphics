@@ -83,9 +83,9 @@ class Film:
         p.stdin.close(); sys.exit(p.wait())
     def main(s, me, out):   # stills 0.5,1.2 [scale] | film
         if sys.argv[1] == 'stills':
-            import cv2; T = [float(x) for x in sys.argv[2].split(',')]; q = float(sys.argv[3]) if len(sys.argv) > 3 else .22; r = []
+            import cv2; T = [float(x) for x in sys.argv[2].split(',')]; q = float(sys.argv[3]) if len(sys.argv) > 3 else .22; o = sys.argv[4] if len(sys.argv) > 4 else 'build/stills.jpg'; r = []
             for x in T: i = cv2.resize(s.frame(round(x * 60)), None, fx=q, fy=q, interpolation=cv2.INTER_AREA); cv2.putText(i, '%.2f' % x, (5, 16), 0, .5, (0, 0, 255), 1); r.append(i)
-            n = min(8, len(r)); r += [np.zeros_like(r[0])] * (-len(r) % n); cv2.imwrite('build/stills.jpg', np.vstack([np.hstack(r[i:i + n]) for i in range(0, len(r), n)])); return
+            n = min(8, len(r)); r += [np.zeros_like(r[0])] * (-len(r) % n); cv2.imwrite(o, np.vstack([np.hstack(r[i:i + n]) for i in range(0, len(r), n)])); return
         if sys.argv[1] == 'part': s.part(int(sys.argv[2]), int(sys.argv[3]), sys.argv[4])
         N = round(s.dur * FPS); J = 4; rs = [subprocess.Popen([sys.executable, me, 'part', str(N * i // J), str(N * (i + 1) // J), f'build/p{i}.mp4']) for i in range(J)]
         if any([p.wait() for p in rs]): sys.exit('a part failed')
