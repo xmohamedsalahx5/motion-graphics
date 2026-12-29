@@ -23,3 +23,7 @@ Also needs `librosa`, `fonttools`, `pillow` and `espeak-ng`. Put the voice at `b
 `film/world.py`, `film/board.py` and `film/storyboard.py` draw the storyboard. Logos in `film/assets/` belong to their owners.
 
 Fonts: Thmanyah Serif Display and Graphik Arabic are read from `fonts/private/` (licensed, not in the repository; copy them there yourself). Without them the film falls back to Markazi Text and IBM Plex Sans Arabic (SIL Open Font License).
+
+## EffectCraft (flat 2D)
+
+`craft/sample.py film` builds a flat 2D scene as an editable EffectCraft project (`build/craft.ecproj`) and renders `out/craft-sample.mp4`. It needs `effectcraft-cli` 0.26 from the [releases page](https://github.com/storytold/effectcraft/releases) (`EFFECTCRAFT=/path/to/effectcraft-cli`) and the fonts installed for the system. `craft/kit.jsx` holds the scene helpers.
