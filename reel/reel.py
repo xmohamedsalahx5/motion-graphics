@@ -173,14 +173,16 @@ def frame(c,t):
             r=[skia.Rect.MakeXYWH(x,y,w*u,h),skia.Rect.MakeXYWH(x,y+h*(1-u),w,h*u),skia.Rect.MakeXYWH(x+w*(1-u),y,w*u,h),skia.Rect.MakeXYWH(x,y,w,h*u)][n%4]; z=1+.12*(1-u); c.save(); c.clipRect(r); c.translate(540,960); c.scale(z,z); c.translate(-540,-960); c.drawImage(new,0,0,LIN); c.restore()
     else: scene(c,i,t)
     if t>DUR-.12: c.drawPaint(skia.Paint(Color=BK,Alphaf=prog(t,DUR-.12,.11)))
-if sys.argv[4]=='kinds':
-    p=None
-    for k in range(int(DUR*FPS)):
-        q=kind(srcf(k/FPS)); i=max(j for j in range(len(SH)) if SH[j][0]<=k/FPS+1e-6)
-        if q!=p: print('%.2f %s (shot from %.2f)'%(k/FPS,q,SH[i][0])); p=q
-elif sys.argv[4]=='still':
-    for x in sys.argv[5].split(','): s=skia.Surface(W,HH); frame(s.getCanvas(),float(x)); s.makeImageSnapshot().save(OUT+'/k%06.2f.png'%float(x),skia.kPNG)
-elif sys.argv[4]=='part':
-    i,n=int(sys.argv[5]),int(sys.argv[6]); N=int(DUR*FPS); a,b=N*i//n,N*(i+1)//n; p=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','rgba','-s','%dx%d'%(W,HH),'-r',str(FPS),'-i','-','-c:v','libx264','-crf','16','-preset','veryfast','-threads','1','-pix_fmt','yuv420p',OUT+'/p%03d.mp4'%i],stdin=subprocess.PIPE); s=skia.Surface(W,HH)
-    for k in range(a,b): cv=s.getCanvas(); cv.save(); cv.clear(BK); frame(cv,k/FPS); cv.restore(); p.stdin.write(s.toarray(colorType=skia.kRGBA_8888_ColorType).tobytes())
-    p.stdin.close(); p.wait()
+def main():
+    if sys.argv[4]=='kinds':
+        p=None
+        for k in range(int(DUR*FPS)):
+            q=kind(srcf(k/FPS)); i=max(j for j in range(len(SH)) if SH[j][0]<=k/FPS+1e-6)
+            if q!=p: print('%.2f %s (shot from %.2f)'%(k/FPS,q,SH[i][0])); p=q
+    elif sys.argv[4]=='still':
+        for x in sys.argv[5].split(','): s=skia.Surface(W,HH); frame(s.getCanvas(),float(x)); s.makeImageSnapshot().save(OUT+'/k%06.2f.png'%float(x),skia.kPNG)
+    elif sys.argv[4]=='part':
+        i,n=int(sys.argv[5]),int(sys.argv[6]); N=int(DUR*FPS); a,b=N*i//n,N*(i+1)//n; p=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','rgba','-s','%dx%d'%(W,HH),'-r',str(FPS),'-i','-','-c:v','libx264','-crf','16','-preset','veryfast','-threads','1','-pix_fmt','yuv420p',OUT+'/p%03d.mp4'%i],stdin=subprocess.PIPE); s=skia.Surface(W,HH)
+        for k in range(a,b): cv=s.getCanvas(); cv.save(); cv.clear(BK); frame(cv,k/FPS); cv.restore(); p.stdin.write(s.toarray(colorType=skia.kRGBA_8888_ColorType).tobytes())
+        p.stdin.close(); p.wait()
+if __name__=='__main__': main()
