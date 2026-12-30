@@ -114,7 +114,7 @@ def who(c,t,z=1.1,dx=0,dy=0,rz=0,behind=None,dim=1.,sat=1.,zb=None):
     if behind:
         behind(c); lay(shd,z,skia.Paint(Alphaf=.55),q=LIN,ds=.25); lay(man,z,skia.Paint())
         s_=skia.Surface(135,240); k_=s_.getCanvas(); k_.scale(.125,.125); k_.clear(BK); behind(k_)   # what is behind him spills softly onto his edges
-        c.saveLayer(None,skia.Paint(BlendMode=skia.BlendMode.kScreen,Alphaf=.62)); lay(rim,z,skia.Paint(),q=LIN); c.drawImageRect(s_.makeImageSnapshot(),skia.Rect.MakeWH(W,HH),LIN,skia.Paint(BlendMode=skia.BlendMode.kSrcIn,ImageFilter=skia.ImageFilters.Blur(34,34))); c.restore()
+        c.saveLayer(None,skia.Paint(BlendMode=skia.BlendMode.kScreen,Alphaf=.42)); lay(rim,z,skia.Paint(),q=LIN); c.drawImageRect(s_.makeImageSnapshot(),skia.Rect.MakeWH(W,HH),LIN,skia.Paint(BlendMode=skia.BlendMode.kSrcIn,ImageFilter=skia.ImageFilters.Blur(34,34))); c.restore()
     c.restore()
 # ---------- 1. "karetha" three times: the word lives behind him and multiplies on each hit
 HK=[(0.,.8),(.86,1.),(1.52,1.35)]
@@ -204,7 +204,7 @@ def captions2(c,t):
     CAP_=[(6.34,7.3,[('اعرف',6.34),('إن',6.52),('ده',6.64)],[]),(7.38,8.7,[('عمره',7.38),('في',7.62),('حياته',7.74)],[('ما هيوصل',8.04,265)]),(8.78,9.62,[],[('لأي حاجة',8.8,290)])]
     for a,b,w,y in CAP_:
         if a-.05<=t<=b+.12:
-            k=min(prog(t,a,.2),1-prog(t,b,.12)); shade(c,820,1960,215*k); row(c,t,b,w,1155 if y else 1330,86 if y else 118,thin=False) if w else None
+            k=min(prog(t,a,.2),1-prog(t,b,.12)); shade(c,820,1960,215*k); row(c,t,b,w,1122 if y else 1330,86 if y else 118,thin=False) if w else None
             for s,q,z in y: big(c,t,q,b,s,z,1400)
 # ---------- 3. wide shot: the dream stands behind him, then gets struck out
 def s_wide(c,t):
@@ -212,11 +212,11 @@ def s_wide(c,t):
     def beh(c):
         for i in range(6):   # slow outlined rows for depth
             c.save(); c.translate(540+(-1)**i*(90*(t-9.7)-120),260+i*330); p=Word('FREEDOM',BO,300); w=p.w(0); q=p.path(0); [ (c.save(),c.translate(w/2+k*(w+70),0),c.drawPath(q,pt(WH,.075*prog(t,9.7,.4),stroke=3)),c.restore()) for k in(-1,0,1)]; c.restore()
-        for s,a,y,col,dx in(('Financial',11.70,470,YEL,132),('Freedom',12.2,665,WH,132)):
-            u=spring(t,a,1.6,7); sz=int(230*fitk(s,740)); im,l,tp,w,mid,bw=flat(s,BO,sz,col)
+        for s,a,y,col,dx in(('Financial',11.70,480,YEL,214),('Freedom',12.2,645,WH,214)):
+            u=spring(t,a,1.6,7); sz=int(230*fitk(s,585)); im,l,tp,w,mid,bw=flat(s,BO,sz,col)
             if t>=a: c.save(); c.clipRect(skia.Rect.MakeLTRB(0,y+tp-30,W,y+tp+im.height()+10)); c.translate(0,(1-u)*260); c.drawImage(im,540+dx+l-mid,y+tp,LIN,skia.Paint()); c.restore()
     who(c,t,z,0,0,0,beh,.75,.55); shade(c,800,1700,200)
-    row(c,t,12.86,[('عمره',9.8),('في',10.05),('حياته',10.2)],1190,84,thin=False); big(c,t,10.8,12.86,'ما هيبقى عنده',215,1400)
+    row(c,t,12.86,[('عمره',9.8),('في',10.05),('حياته',10.2)],1165,84,thin=False); big(c,t,10.8,12.86,'ما هيبقى عنده',215,1400)
     v=eio(prog(t,12.52,.24),2)
     if v>0: p=skia.Path(); p.moveTo(1050,560); p.lineTo(lerp(1050,300,v),lerp(560,680,v)); c.drawPath(p,pt(RED,.6,blur=20,stroke=40)); c.drawPath(p,pt(RED,stroke=26))
 def fitk(s,w): return w/flat(s,BO,230,YEL)[5]

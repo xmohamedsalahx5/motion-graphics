@@ -52,7 +52,7 @@ def slam(c,t,a,b,s,size,y,col=YEL,x=540,f=SE,tilt=-3,frm=1.9):
 def cap(c,t,L):
     for a,b,w,y in L:
         if a-.05<=t<=b+.12:
-            k=min(prog(t,a,.2),1-prog(t,b,.12)); shade(c,820,1960,215*k); row(c,t,b,w,1155 if y else 1340,86 if y else 118,thin=False) if w else None
+            k=min(prog(t,a,.2),1-prog(t,b,.12)); shade(c,820,1960,215*k); row(c,t,b,w,1122 if y else 1340,86 if y else 118,thin=False) if w else None
             for q in y: big(c,t,q[1],b,q[0],q[2],1400,*(q[3:]))
 def notes(c,cam,t,t0,seed,n,spd=900,z=(200,900),out_=None,fr=0):
     r=np.random.default_rng(seed)
@@ -101,7 +101,7 @@ def s_pay(c,t):
         slab(c,cam,p,r,'note',1.08,620,290,3,edge=GD,sh=70)
     v=700*eio(prog(t,23.95,.75),1.6)-10*eio(prog(t,26.16,.2),2)
     def n_(c): k=1+.16*hit(t,26.36,7)+.06*hit(t,24.96,7); c.scale(k,k); g=glyphs(str(int(round(v))),BO,400,WH if bad<.5 else YEL,bad>=.5); c.drawImage(g[0],g[1]-g[4],g[2],LIN,skia.Paint())
-    at(c,cam,(0,190,-60),n_); at(c,cam,(0,310,-60),lambda c:txt(c,'جنيه',MD,86,WH,0,0,a=.8))
+    at(c,cam,(0,190,-60),n_); at(c,cam,(0,310,-60),lambda c:txt(c,'جنيه',MD,86,WH,0,0,a=.8*(1-prog(t,25.8,.14))))
     if 24.96<t<26.0:   # paid stamp
         u=spring(t,24.96,2.4,10); a=1-prog(t,25.86,.12)
         def st(c): k=lerp(2.4,1,u); c.scale(k,k); c.drawRRect(rr(-330,-105,660,210,34),pt(rgba(120,240,160),a,stroke=15)); txt(c,'سددهم كلهم',SE,128,rgba(120,240,160),0,42,a=a)
@@ -227,9 +227,9 @@ def s_half(c,t):
     who(c,t,1.06+.035*(t-55.4)+.08*spring(t,56.95,2.3,9),*shake(t,[(56.95,.7)],16),0,beh,.42,.55); cap(c,t,[(55.6,56.55,[('حتى',56.2),('لو',56.42)],[]),(56.6,57.4,[],[('حوّش 10 آلاف',56.62,250)]),(57.55,58.7,[('من',57.58)],[('الـ20 ألف',57.8,270)])])
 def s_nofree(c,t):
     def beh(c):
-        for s,a,y,col in(('Financial',58.8,470,YEL),('Freedom',59.4,665,WH)):
-            u=spring(t,a,1.9,8); im,l,tp,w,mid,bw=flat(s,BO,int(230*fitk(s,740)),col)
-            if t>=a: c.save(); c.clipRect(skia.Rect.MakeLTRB(0,y+tp-30,W,y+tp+im.height()+10)); c.translate(0,(1-u)*260); c.drawImage(im,672+l-mid,y+tp,LIN,skia.Paint()); c.restore()
+        for s,a,y,col in(('Financial',58.8,480,YEL),('Freedom',59.4,645,WH)):
+            u=spring(t,a,1.9,8); im,l,tp,w,mid,bw=flat(s,BO,int(230*fitk(s,585)),col)
+            if t>=a: c.save(); c.clipRect(skia.Rect.MakeLTRB(0,y+tp-30,W,y+tp+im.height()+10)); c.translate(0,(1-u)*260); c.drawImage(im,754+l-mid,y+tp,LIN,skia.Paint()); c.restore()
     who(c,t,1.05+.05*(t-58.7),*shake(t,[(59.7,.9)],18),0,beh,.7,.5); v=eio(prog(t,59.64,.2),2)
     if v>0: p=skia.Path(); p.moveTo(1050,560); p.lineTo(lerp(1050,300,v),lerp(560,680,v)); c.drawPath(p,pt(RED,.6,blur=20,stroke=40)); c.drawPath(p,pt(RED,stroke=26))
     cap(c,t,[(58.86,59.98,[],[('مش هيبقى عنده',58.88,235)])])
