@@ -91,22 +91,30 @@ def coin(c,cam,p,r,k=1.,blur=0,sh=None):
     for i in range(6): at(c,cam,p,lambda c:c.drawCircle(0,0,78,pt(rgba(176,132,0))),r,k,(i-2.5)*4)
     fr=cam.R@rot(*r)[:,2]; at(c,cam,p,lambda c:(c.scale(-1 if fr[2]>0 else 1,1),img(c,surf('coin',160,160),160,160,blur=blur)),r,k,11 if fr[2]>0 else -11)
 # ---------- the speaker as two layers, so things can pass between him and the room
+@functools.lru_cache(None)
+def room(kd): return cv2.GaussianBlur(cv2.resize(cv2.imread(MT+'/room_%s.png'%kd),(2560,1440),interpolation=cv2.INTER_CUBIC),(0,0),3).astype(np.float32)/255
 @functools.lru_cache(6)
-def layers(f):
-    im=Q.grab(f); kd=Q.kind(f); q=im.astype(np.float32)/255; q=cv2.resize(q,None,fx=2,fy=2,interpolation=cv2.INTER_CUBIC); g=cv2.GaussianBlur(q,(0,0),2.6); q=np.clip((q+.55*(q-g)-.5)*1.1+.49,0,1); q=(q*255).astype(np.uint8)
-    a=cv2.imread(MT+'/%05d.png'%f,0); a=np.full(im.shape[:2],0,np.uint8) if a is None else a; a=cv2.resize(cv2.GaussianBlur(a.astype(np.float32)/255,(0,0),.8),None,fx=2,fy=2,interpolation=cv2.INTER_CUBIC); a=np.clip((a-.3)/.5,0,1)[...,None]
-    mk=lambda x:skia.Image.fromarray(x.copy(),colorType=skia.kBGRA_8888_ColorType); full=mk(np.dstack([q,np.full(q.shape[:2],255,np.uint8)])); man=mk(np.dstack([(q*a).astype(np.uint8),(a*255).astype(np.uint8)])); return full,man,kd
+def layers(f):   # the frame, him alone with the room's colour taken out of his edges, the thin rim that catches light, and his soft shadow
+    im=Q.grab(f); kd=Q.kind(f); y=cv2.cvtColor(im,cv2.COLOR_BGR2YCrCb); y[...,0]=cv2.bilateralFilter(y[...,0],5,9,3); y[...,1:]=cv2.GaussianBlur(cv2.medianBlur(y[...,1:],5),(0,0),1.2); q=cv2.resize(cv2.cvtColor(y,cv2.COLOR_YCrCb2BGR),(2560,1440),interpolation=cv2.INTER_CUBIC).astype(np.float32)/255; g=cv2.GaussianBlur(q,(0,0),2.2); q=np.clip(q+.30*(q-g),0,1); gr=lambda x:np.clip((x-.5)*1.1+.49,0,1)
+    a=cv2.imread(MT+'/%05d.png'%f,0); has=a is not None; a=np.zeros((1440,2560),np.uint8) if a is None else a; a=a.astype(np.float32)/255; A=a[...,None]
+    if has: e=((a>.01)&(a<.985))[...,None]; F=np.where(e,np.clip((q-(1-A)*room(kd))/np.maximum(A,.12),0,1),q); inner=cv2.blur(q*(A>.95),(15,15))/np.maximum(cv2.blur((a>.95).astype(np.float32),(15,15)),.02)[...,None]; k=np.clip((.75-A)/.6,0,1); F=np.where(e,F*(1-k)+np.minimum(inner,1)*k,F); F=gr(F)
+    else: F=gr(q)
+    b=cv2.resize(cv2.GaussianBlur(cv2.resize(a,(1280,720),interpolation=cv2.INTER_AREA),(0,0),7),(2560,1440)); rim=a*np.clip(1-b,0,1)*1.5; q=gr(q)
+    mk=lambda x:skia.Image.fromarray(x.copy(),colorType=skia.kBGRA_8888_ColorType); full=mk(np.dstack([(q*255).astype(np.uint8),np.full(q.shape[:2],255,np.uint8)])); man=mk(np.dstack([(F*A*255).astype(np.uint8),(a*255).astype(np.uint8)])); r8=(np.clip(rim,0,1)*255).astype(np.uint8); rimI=mk(np.dstack([r8]*4)); sh=cv2.GaussianBlur(cv2.resize(a,(640,360),interpolation=cv2.INTER_AREA),(0,0),9); s8=(sh*255).astype(np.uint8); return full,man,kd,rimI,mk(np.dstack([s8*0]*3+[s8]))
 def who(c,t,z=1.1,dx=0,dy=0,rz=0,behind=None,dim=1.,sat=1.,zb=None):
     f=Q.srcf(t)
     if Q.kind(f)=='host': f=next(g for d in range(1,50) for g in (Q.srcf(max(0,t-d/25)),Q.srcf(t+d/25)) if Q.kind(g)!='host')   # never the interviewer, not even for one frame
-    full,man,kd=layers(f); cx,cy=(.42,.0) if kd=='guest' else(.255,.12); z=z*(1 if kd=='guest' else 1.22); h=1440.
-    def lay(im,z,p):
-        ch=h/z; cw=ch*W/HH; x0=min(max(cx*2560-cw/2,0),2560-cw); y0=min(max(cy*h,0),h-ch); c.drawImageRect(im,skia.Rect.MakeXYWH(x0,y0,cw,ch),skia.Rect.MakeXYWH(0,0,W,HH),CUB,p)
+    full,man,kd,rim,shd=layers(f); cx,cy=(.42,.0) if kd=='guest' else(.255,.12); z=z*(1 if kd=='guest' else 1.22); h=1440.
+    def lay(im,z,p,c=c,q=CUB,ds=1.):
+        ch=h/z; cw=ch*W/HH; x0=min(max(cx*2560-cw/2,0),2560-cw); y0=min(max(cy*h,0),h-ch); c.drawImageRect(im,skia.Rect.MakeXYWH(x0*ds,y0*ds,cw*ds,ch*ds),skia.Rect.MakeXYWH(0,0,W,HH),q,p)
     c.save(); c.translate(540+dx,960+dy); c.rotate(rz); k=1+.035*(abs(rz)>.01 or abs(dx)<60 and abs(dx)+abs(dy)>1); c.scale(k,k); c.translate(-540,-960); p=skia.Paint()
     if behind:
         s=sat; L=(.2126*(1-s),.7152*(1-s),.0722*(1-s)); M=[(L[0]+s)*dim,L[1]*dim,L[2]*dim,0,0,L[0]*dim,(L[1]+s)*dim,L[2]*dim,0,0,L[0]*dim,L[1]*dim,(L[2]+s)*dim,0,0,0,0,0,1,0]; p.setColorFilter(skia.ColorFilters.Matrix(M))
     lay(full,z,p)
-    if behind: behind(c); lay(man,z,skia.Paint())
+    if behind:
+        behind(c); lay(shd,z,skia.Paint(Alphaf=.55),q=LIN,ds=.25); lay(man,z,skia.Paint())
+        s_=skia.Surface(135,240); k_=s_.getCanvas(); k_.scale(.125,.125); k_.clear(BK); behind(k_)   # what is behind him spills softly onto his edges
+        c.saveLayer(None,skia.Paint(BlendMode=skia.BlendMode.kScreen,Alphaf=.62)); lay(rim,z,skia.Paint(),q=LIN); c.drawImageRect(s_.makeImageSnapshot(),skia.Rect.MakeWH(W,HH),LIN,skia.Paint(BlendMode=skia.BlendMode.kSrcIn,ImageFilter=skia.ImageFilters.Blur(34,34))); c.restore()
     c.restore()
 # ---------- 1. "karetha" three times: the word lives behind him and multiplies on each hit
 HK=[(0.,.8),(.86,1.),(1.52,1.35)]
@@ -121,8 +129,8 @@ def s_open(c,t):
                 else: c.drawImage(im,l-mid+k*(w+90),tp,LIN)
             c.restore()
         if 1.46<t<1.70: slab(c,Cam(),carry(t)[:3],carry(t)[3:6])
-    who(c,t,z,dx,dy,1.1*math.sin(t*2.1)*0,beh,.42-.12*min(1,t),.35); shade(c,1080,2100,210)
-    k=1+.14*fl; c.save(); c.translate(540,1560); c.scale(k,k); im=glyphs('كارثة!',SE,250,YEL,True); c.drawImage(im[0],im[1]-im[4],im[2],LIN,skia.Paint(Alphaf=prog(t,.02,.1)*(1-prog(t,1.62,.14)))); c.restore()
+    who(c,t,z,dx,dy,1.1*math.sin(t*2.1)*0,beh,.42-.12*min(1,t),.35); shade(c,900,1960,210)
+    k=1+.14*fl; c.save(); c.translate(540,1400); c.scale(k,k); im=glyphs('كارثة!',SE,250,YEL,True); c.drawImage(im[0],im[1]-im[4],im[2],LIN,skia.Paint(Alphaf=prog(t,.02,.1)*(1-prog(t,1.62,.14)))); c.restore()
 # the card that carries us from the studio into the paper world: one unbroken move, 1.50 -> 3.0
 def carry(t): 
     K=[(1.46,(330,-420,2300,24,-62,-250,1.)),(1.98,(0,0,-820,0,0,-90,1.)),(2.62,(0,-10,0,16,-24,-9,1.)),(3.25,(10,-16,-40,-10,18,-4,1.))]; return keys(t,K,2.2)
@@ -196,8 +204,8 @@ def captions2(c,t):
     CAP_=[(6.34,7.3,[('اعرف',6.34),('إن',6.52),('ده',6.64)],[]),(7.38,8.7,[('عمره',7.38),('في',7.62),('حياته',7.74)],[('ما هيوصل',8.04,265)]),(8.78,9.62,[],[('لأي حاجة',8.8,290)])]
     for a,b,w,y in CAP_:
         if a-.05<=t<=b+.12:
-            k=min(prog(t,a,.2),1-prog(t,b,.12)); shade(c,1000,2100,215*k); row(c,t,b,w,1330 if y else 1490,86 if y else 118,thin=False) if w else None
-            for s,q,z in y: big(c,t,q,b,s,z,1580)
+            k=min(prog(t,a,.2),1-prog(t,b,.12)); shade(c,820,1960,215*k); row(c,t,b,w,1155 if y else 1330,86 if y else 118,thin=False) if w else None
+            for s,q,z in y: big(c,t,q,b,s,z,1400)
 # ---------- 3. wide shot: the dream stands behind him, then gets struck out
 def s_wide(c,t):
     z=1.0+.035*(t-9.7)+.10*eio(prog(t,11.6,.8),2)
@@ -207,8 +215,8 @@ def s_wide(c,t):
         for s,a,y,col,dx in(('Financial',11.70,470,YEL,132),('Freedom',12.2,665,WH,132)):
             u=spring(t,a,1.6,7); sz=int(230*fitk(s,740)); im,l,tp,w,mid,bw=flat(s,BO,sz,col)
             if t>=a: c.save(); c.clipRect(skia.Rect.MakeLTRB(0,y+tp-30,W,y+tp+im.height()+10)); c.translate(0,(1-u)*260); c.drawImage(im,540+dx+l-mid,y+tp,LIN,skia.Paint()); c.restore()
-    who(c,t,z,0,0,0,beh,.75,.55); shade(c,900,1700,190)
-    row(c,t,12.86,[('عمره',9.8),('في',10.05),('حياته',10.2)],1330,84,thin=False); big(c,t,10.8,12.86,'ما هيبقى عنده',215,1560)
+    who(c,t,z,0,0,0,beh,.75,.55); shade(c,800,1700,200)
+    row(c,t,12.86,[('عمره',9.8),('في',10.05),('حياته',10.2)],1190,84,thin=False); big(c,t,10.8,12.86,'ما هيبقى عنده',215,1400)
     v=eio(prog(t,12.52,.24),2)
     if v>0: p=skia.Path(); p.moveTo(1050,560); p.lineTo(lerp(1050,300,v),lerp(560,680,v)); c.drawPath(p,pt(RED,.6,blur=20,stroke=40)); c.drawPath(p,pt(RED,stroke=26))
 def fitk(s,w): return w/flat(s,BO,230,YEL)[5]

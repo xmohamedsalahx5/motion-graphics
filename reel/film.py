@@ -52,8 +52,8 @@ def slam(c,t,a,b,s,size,y,col=YEL,x=540,f=SE,tilt=-3,frm=1.9):
 def cap(c,t,L):
     for a,b,w,y in L:
         if a-.05<=t<=b+.12:
-            k=min(prog(t,a,.2),1-prog(t,b,.12)); shade(c,980,2120,215*k); row(c,t,b,w,1330 if y else 1500,86 if y else 118,thin=False) if w else None
-            for q in y: big(c,t,q[1],b,q[0],q[2],1580,*(q[3:]))
+            k=min(prog(t,a,.2),1-prog(t,b,.12)); shade(c,820,1960,215*k); row(c,t,b,w,1155 if y else 1340,86 if y else 118,thin=False) if w else None
+            for q in y: big(c,t,q[1],b,q[0],q[2],1400,*(q[3:]))
 def notes(c,cam,t,t0,seed,n,spd=900,z=(200,900),out_=None,fr=0):
     r=np.random.default_rng(seed)
     for i in range(n):
@@ -64,7 +64,7 @@ def notes(c,cam,t,t0,seed,n,spd=900,z=(200,900),out_=None,fr=0):
 def num(c,v,size,col,y,x=0): txt(c,v,BO,size,col,x,y)
 # ---------- 18.9 the bill prints itself
 def s_bill(c,t):
-    y,z,rx,ry,rz=keys(t,[(19.02,(140,878,0,0,0)),(19.62,(-150,470,-4,6,-1.5)),(20.15,(-130,540,-2,2,-.6)),(20.62,(400,420,4,-6,1.4)),(22.3,(420,520,1,-2,.4)),(23.3,(360,430,0,0,0)),(23.5,(330,340,0,0,0)),(23.82,(2300,240,0,0,0))],2.6); dx,dy=shake(t,[(19.4,.7),(21.62,.7),(22.8,.8)],16); cam=Cam(dx+6*math.sin(t*1.7),y+dy,z,rx,ry,rz)
+    y,z,rx,ry,rz=keys(t,[(19.02,(140,878,0,0,0)),(19.62,(-150,470,-4,6,-1.5)),(20.15,(-130,540,-2,2,-.6)),(20.62,(400,420,4,-6,1.4)),(22.3,(420,520,1,-2,.4)),(23.3,(360,430,0,0,0)),(23.64,(340,360,0,0,0)),(23.9,(2300,240,0,0,0))],2.6); dx,dy=shake(t,[(19.4,.7),(21.62,.7),(23.4,.8)],16); cam=Cam(dx+6*math.sin(t*1.7),y+dy,z,rx,ry,rz)
     c.drawPaint(pt(YEL)); 
     def rings(c): [c.drawCircle(0,0,200+i*170+(t*110)%170,pt(INK,.055,stroke=34)) for i in range(22)]
     at(c,cam,(0,300,900),rings)
@@ -84,8 +84,8 @@ def s_bill(c,t):
             if q==0:
                 txt(c,str(a if fr<.5 else a+1),BO,220,YEL if t>21.6 else WH,x,1118); f_=abs(math.cos(math.pi*fr)); c.drawRect(skia.Rect.MakeXYWH(x-ww/2,1036,ww,7),pt(rgba(70,70,76)))
                 if 0<fr<1: c.drawRect(skia.Rect.MakeXYWH(x-ww/2,890,ww,150*(1-f_)),pt(rgba(60,60,66)))
-            elif t<=22.72: [c.drawCircle(x-70+q_*70,1040,13,pt(WH,.25+.35*math.sin(t*7-q_)**2)) for q_ in range(3)]
-            elif t>22.72: u=spring(t,22.74,2.2,8); c.save(); c.translate(x,1040); c.scale(1,max(.01,u)); txt(c,'مايو',SE,170,YEL,0,40); c.restore()
+            elif t<=23.33: [c.drawCircle(x-70+q_*70,1040,13,pt(WH,.25+.35*math.sin(t*7-q_)**2)) for q_ in range(3)]
+            elif t>23.33: u=spring(t,23.34,2.2,8); c.save(); c.translate(x,1040); c.scale(1,max(.01,u)); txt(c,'مايو',SE,170,YEL,0,40); c.restore()
     at(c,cam,p,on,r)
 def zig2(w,h): p=zig(w,h); p.offset(-w/2,-h/2); return p
 # ---------- 23.9 seven notes, then one ten short
@@ -105,11 +105,11 @@ def s_pay(c,t):
     if 24.96<t<26.0:   # paid stamp
         u=spring(t,24.96,2.4,10); a=1-prog(t,25.86,.12)
         def st(c): k=lerp(2.4,1,u); c.scale(k,k); c.drawRRect(rr(-330,-105,660,210,34),pt(rgba(120,240,160),a,stroke=15)); txt(c,'سددهم كلهم',SE,128,rgba(120,240,160),0,42,a=a)
-        at(c,cam,(0,560,-80),st,(0,0,-7))
-    if t>25.95: row(c,t,27.2,[('لو',25.95),('سددت',26.02)],1440,96,thin=False)
+        at(c,cam,(0,490,-80),st,(0,0,-7))
+    if t>25.95: row(c,t,27.2,[('لو',25.95),('سددت',26.02)],1390,96,thin=False)
     if t>26.34:
         def mi(c): k=max(.01,spring(t,26.34,2.2,8)); c.scale(k,k); c.drawRRect(rr(-250,-72,500,144,72),pt(RED)); txt(c,'ناقص 10',SE,92,WH,0,30)
-        at(c,cam,(0,660,-80),mi,(0,0,-4))
+        at(c,cam,(0,560,-80),mi,(0,0,-4))
 # ---------- 26.8 the card towers over him, bigger on every hit
 def s_loom(c,t):
     H_=[(27.35,1.),(27.93,1.1),(28.59,1.6)]; z=1.08+.03*(t-26.8)+.07*sum(spring(t,a,2.6,9) for a,_ in H_); dx,dy=shake(t,H_,26); k=.95+sum(.26*spring(t,a,2.2,8) for a,_ in H_); fl=max(hit(t,a,5) for a,_ in H_)
@@ -145,9 +145,9 @@ def s_build(c,t):
         u=spring(t,a,1.7,7)*(1-eio(prog(t,37.45,.3),2)); p=(sx*lerp(1100,265,u),(-90)+sy*lerp(700,430,u)+10*math.sin(t*2+i),-60)
         def chip(c): c.drawRRect(rr(-215,-66,430,132,66),pt((INK,RED)[i%2])); txt(c,s,SE if i!=1 else BO,84 if i!=1 else 76,YEL if i%2==0 else WH,0,28)
         drop(c,cam,p,(0,0,sx*4),430,132,160,.25,66); q=p; at(c,cam,(p[0]*.75,-90+sy*270,60),lambda c:c.drawCircle(0,0,16,pt(INK))); at(c,cam,p,chip,(0,-sx*10,sx*4*sy))
-    word3(c,cam,t,34.98,'بيبني نفسه',250,(0,820,-20),a1=35.80); word3(c,cam,t,35.9,'Invest',240,(0,725,-20),f=BO,a1=37.0); word3(c,cam,t,36.6,'في نفسه',140,(0,890,-20),a1=37.0); word3(c,cam,t,37.1,'في شغلانة معينة',150,(0,840,-20),a1=37.48)
+    word3(c,cam,t,34.98,'بيبني نفسه',250,(0,600,-20),a1=35.80); word3(c,cam,t,35.9,'Invest',240,(0,570,-20),f=BO,a1=37.0); word3(c,cam,t,36.6,'في نفسه',140,(0,725,-20),a1=37.0); word3(c,cam,t,37.1,'في شغلانة معينة',150,(0,600,-20),a1=37.48)
     def meter(c): [c.drawRRect(rr(-420+i*106,-26,92,52,14),pt(YEL if i<8*e+.01 else INK,1 if i<8*e+.01 else .16)) for i in range(8)]; [c.drawRRect(rr(-420+i*106,-26,92,52,14),pt(INK,stroke=5)) for i in range(8)]
-    if 35.12<t<37.56: at(c,cam,(0,-830,0),meter); c.restore()
+    if 35.12<t<37.56: at(c,cam,(0,-700,0),meter); c.restore()
 # ---------- 37.85 one square a day
 def s_daily(c,t):
     def beh(c):
@@ -165,8 +165,8 @@ def s_ring(c,t):
         o=skia.Rect.MakeLTRB(-500,-500,500,500); c.drawArc(o,-90,360*u,False,pt(YEL,.6,blur=26,stroke=46)); c.drawArc(o,-90,360*u,False,pt(YEL,stroke=26)); c.drawCircle(0,0,500,pt(WH,.13,stroke=5)); w=skia.Path(); w.moveTo(0,0); w.arcTo(o,-90+360*u-50,50,False); w.close(); c.drawPath(w,skia.Paint(AntiAlias=True,Color=YEL,Alphaf=.16*(u<1))); [c.drawCircle(0,0,500+((t*260+i*130)%520),pt(YEL,.22*(1-((t*260+i*130)%520)/520),stroke=6)) for i in range(4)]
     at(c,cam,(0,170,100),disc,rr_); slab(c,cam,(0,-200+14*math.sin(t*2.4),0),(6*math.sin(t*2),360*eio(prog(t,39.8,1.1),2.4)+12*math.sin(t*1.7),-4),'you',k=.74,th=22,edge=rgba(170,140,0))
     k=1-prog(t,41.86,.12); s='%d°'%round(360*u)
-    if k>0: g=glyphs(s,BO,300,YEL,True); c.save(); c.translate(540,1470); q=1+.1*hit(t,40.8,7); c.scale(q,q); c.drawImage(g[0],g[1]-g[4],g[2],LIN,skia.Paint(Alphaf=k*prog(t,39.6,.15))); c.restore()
-    row(c,t,41.86,[('وعامل',39.5),('مركز',39.68)],1200,92,thin=False); row(c,t,41.86,[('في',40.75),('شغلانته',41.38)],1610,100,thin=False)
+    if k>0: g=glyphs(s,BO,300,YEL,True); c.save(); c.translate(540,1385); q=1+.1*hit(t,40.8,7); c.scale(q,q); c.drawImage(g[0],g[1]-g[4],g[2],LIN,skia.Paint(Alphaf=k*prog(t,39.6,.15))); c.restore()
+    row(c,t,41.86,[('وعامل',39.5),('مركز',39.68)],1130,92,thin=False); row(c,t,41.86,[('في',40.75),('شغلانته',41.38)],1505,96,thin=False)
 # ---------- 42.06 his price on the market
 def s_market(c,t):
     r=np.random.default_rng(7); n=8; V=[1080]; [V.append(V[-1]-float((-1 if i in(2,5) else 1)*r.uniform(110,215))) for i in range(n)]
@@ -201,16 +201,16 @@ def clock3(c,cam,p,r,t,k=1.):
         c.save(); c.rotate(t*360/3); c.drawLine(0,60,0,-330,pt(RED,stroke=7)); c.restore(); c.drawCircle(0,0,28,pt(RED)); c.drawCircle(0,0,10,pt(WH))
     at(c,cam,p,h,r,k,-14)
 def s_shift(c,t):
-    dx,dy=shake(t,[(49.72,1.),(51.4,1.1)],18); z,rx,ry,rz=keys(t,[(49.34,(0,0,0,0)),(50.2,(60,-3,5,-1)),(51.2,(20,4,-6,1)),(52.5,(120,0,0,0))],2.4); cam=Cam(dx,dy,z,rx,ry,rz); d=eio(prog(t,50.4,1.15),2.2); paper(c,cam); c.drawPaint(pt(rgba(30,24,70),.0+.28*math.sin(math.pi*d)*0+.20*d))
+    dx,dy=shake(t,[(49.72,1.),(51.4,1.1)],18); z,rx,ry,rz=keys(t,[(49.34,(0,0,0,0)),(50.2,(60,-3,5,-1)),(51.2,(20,4,-6,1)),(52.5,(120,0,0,0))],2.4); cam=Cam(dx,dy,z,rx,ry,rz); d=eio(prog(t,50.4,1.15),2.2); paper(c,cam); kc=lerp(1,.8,eio(prog(t,49.4,.5),2)); c.drawPaint(pt(rgba(30,24,70),.0+.28*math.sin(math.pi*d)*0+.20*d))
     for i in range(3): sx=lerp(-700,700,d); 
     at(c,cam,(lerp(-620,620,d),-560-260*math.sin(math.pi*d),500),lambda c:(c.drawCircle(0,0,150,pt(YEL)),c.drawCircle(0,0,210,pt(YEL,.35,blur=40))))
-    X=keys(t,[(49.34,(0,-60,-1240,0,0,0)),(49.84,(0,-400,60,8,-10,-2)),(52.4,(0,-400,60,-4,10,2))],2.2); drop(c,cam,X[:3],X[3:],800,800,260,.3,400) if t>49.5 else None; clock3(c,cam,X[:3],X[3:],t)
-    u=spring(t,49.45,1.4,6.5); p=(0,lerp(1500,375,u),-10); r=(-6,5*math.sin(t*1.2),-3); drop(c,cam,p,r,820,500,220,.28,34); at(c,cam,p,lambda c:img(c,surf('punch',820,500,1.8),820,500),r)
+    X=keys(t,[(49.34,(0,-60,-1240,0,0,0)),(49.84,(0,-440,60,8,-10,-2)),(52.4,(0,-440,60,-4,10,2))],2.2); drop(c,cam,X[:3],X[3:],640,640,240,.3,320) if t>49.5 else None; clock3(c,cam,X[:3],X[3:],t,kc)
+    u=spring(t,49.45,1.4,6.5); p=(0,lerp(1500,175,u),-10); r=(-6,5*math.sin(t*1.2),-3); drop(c,cam,p,r,700,430,200,.28,30); at(c,cam,p,lambda c:img(c,surf('punch',820,500,1.8),820,500),r,.86)
     for s,w,a,y in(('8:00','هاوصل',49.68,-28),('5:00','همشي',51.36,142)):
         if t>a:
             def st(c): k=lerp(2.2,1,spring(t,a,2.4,10)); c.scale(k,k); txt(c,s,BO,112,RED,-190,40)
-            at(c,cam,p,lambda c:(c.translate(0,y),st(c)),r,1,-6); 
-    slam(c,t,49.7,50.34,'8 هاوصل',200,1795,INK,tilt=-2); slam(c,t,51.38,52.6,'5 همشي',190,1790,INK,tilt=-2)
+            at(c,cam,p,lambda c:(c.translate(0,y),st(c)),r,.86,-6); 
+    slam(c,t,49.7,50.34,'8 هاوصل',190,1600,INK,tilt=-2); slam(c,t,51.38,52.6,'5 همشي',190,1600,INK,tilt=-2)
 # ---------- 52.5 home, cafe, backgammon
 def s_idle(c,t):
     T_=[('home',53.4,(110,-650,-60)),('cafe',54.5,(400,-470,-120)),('tawla',55.02,(230,-190,-180))]
@@ -266,13 +266,13 @@ def s_grow(c,t):
     if t>66.0:
         def ln(c): q=eio(prog(t,66.02,.3),2); [c.drawLine(960-j*60,0,960-j*60-34,0,pt(RED,stroke=14)) for j in range(int(33*q))]
         at(c,cam,(0,300-UN,-20),ln); g=spring(t,66.1,1.9,8); at(c,cam,(-190,-1190,-40),lambda c:(c.scale(max(.01,g),max(.01,g)),c.drawRRect(rr(-560,-190,1120,380,90),pt(INK)),txt(c,'Surplus',BO,270,YEL,0,92)),(0,0,-5))
-    slam(c,t,62.16,62.95,'الـ20 ألف',185,1810,INK,tilt=-2); slam(c,t,63.08,64.22,'هيبقوا',210,330,INK,tilt=-2); slam(c,t,65.92,66.72,'هيبقى عنده',190,1720,INK,tilt=-2)
+    slam(c,t,62.16,62.95,'الـ20 ألف',200,330,INK,tilt=-2); slam(c,t,63.08,64.22,'هيبقوا',210,330,INK,tilt=-2); slam(c,t,65.92,66.72,'هيبقى عنده',175,1560,INK,tilt=-2)
 # ---------- 66.8 not saving: raising yourself
 def s_save(c,t):
     def beh(c):
         im,l,tp,w,mid,bw=flat('تحوّش',SE,470,WH); [c.drawImage(im,540+l-mid+(-1)**i*(60*(t-67)),260+i*470+tp,LIN,skia.Paint(Alphaf=.16*prog(t,66.9,.4))) for i in range(4)]
     who(c,t,1.6+.03*(t-66.8),0,0,0,beh,.42,.5); cap(c,t,[(66.95,68.7,[('مش',66.95),('شرط',67.13)],[('تحوّش',67.8,300)])]); v=eio(prog(t,68.12,.24),2)
-    if v>0 and t<68.8: a=1-prog(t,68.7,.1); p=skia.Path(); p.moveTo(880,1470); p.lineTo(lerp(880,200,v),lerp(1470,1590,v)); c.drawPath(p,pt(RED,.6*a,blur=20,stroke=40)); c.drawPath(p,pt(RED,a,stroke=26))
+    if v>0 and t<68.8: a=1-prog(t,68.7,.1); p=skia.Path(); p.moveTo(880,1290); p.lineTo(lerp(880,200,v),lerp(1290,1410,v)); c.drawPath(p,pt(RED,.6*a,blur=20,stroke=40)); c.drawPath(p,pt(RED,a,stroke=26))
 def s_worth(c,t):
     T=[(70.42,1.),(70.98,1.2)]; u=spring(t,70.38,1.4,6)
     def beh(c):
@@ -295,7 +295,7 @@ def s_back2(c,t):
     who(c,t,1.12+.03*(t-17.2)+.4*(1-out(prog(t,17.16,.55)))+.07*spring(t,18.24,2.3,9),0,0,0,lambda c:None,1,1); cap(c,t,[(17.42,18.12,[],[('الكريدت كارد',17.42,225)]),(18.2,19.1,[],[('عليك',18.22,300)])])
     if t<17.75: x=keys(t,[(17.2,(0,0,-900,0,0,-90)),(17.75,(1500,-300,-300,30,150,-20))],2.); slab(c,Cam(),x[:3],x[3:],k=.92)
     if t>18.72: u=eio(prog(t,18.72,.3),2.2); c.save(); c.translate(540,lerp(2700,960,u)); c.rotate(10*(1-u)); c.scale(1.9,1.9); c.drawPath(zig2(800,1460),pt(BK,.4,blur=30)); img(c,surf('receipt',800,1460,1.6),800,1460); c.restore()
-SEQ=[(0,None),(17.24,s_back2),(19.02,s_bill),(23.8,s_pay),(27.04,s_loom),(29.44,s_never),(31.24,s_salary),(34.88,s_build),(37.86,s_daily),(39.45,s_ring),(42.08,s_market),(46.62,s_factory),(49.34,s_shift),(52.46,s_idle),(55.42,s_half),(58.78,s_nofree),(60.0,s_tag),(62.02,s_grow),(66.84,s_save),(68.9,s_worth),(71.5,s_combo)]
+SEQ=[(0,None),(17.24,s_back2),(19.02,s_bill),(23.88,s_pay),(27.04,s_loom),(29.44,s_never),(31.24,s_salary),(34.88,s_build),(37.86,s_daily),(39.45,s_ring),(42.08,s_market),(46.62,s_factory),(49.34,s_shift),(52.46,s_idle),(55.42,s_half),(58.78,s_nofree),(60.0,s_tag),(62.02,s_grow),(66.84,s_save),(68.9,s_worth),(71.5,s_combo)]
 CUTW=[(9.74,1),(29.44,-1),(46.62,1),(52.46,-1),(58.78,1)]; EYES=[(27.04,INK),(42.08,rgba(18,18,20)),(66.84,YEL)]
 def whip(t):
     for T,s in CUTW:
@@ -310,12 +310,15 @@ def draw(c,t):
     if 39.2<t<39.45: u=eio(prog(t,39.2,.24),2); q=skia.Path(); q.addRect(skia.Rect.MakeWH(W,HH)); q.addCircle(540,760,1500*(1-u)); q.setFillType(skia.PathFillType.kEvenOdd); c.drawPath(q,pt(rgba(14,14,16))); c.drawCircle(540,760,1500*(1-u),pt(YEL,stroke=16))
     for T in(31.24,46.62,55.42,60.0,68.9): c.drawPaint(pt(WH,.22*hit(t,T,16))) if 0<=t-T<.3 else None
     if t>END-.2: c.drawPaint(pt(BK,prog(t,END-.2,.18)))
-FASTS=A.FASTS[:-1]+[(15.1,17.8),(18.2,18.4),(18.7,19.6),(20.2,20.65),(22.7,22.95),(23.35,24.95),(24.95,25.15),(26.1,27.45),(27.3,27.5),(27.9,28.1),(28.55,28.8),(30.48,30.7),(31.5,34.4),(34.6,35.5),(35.85,36.0),(36.5,36.65),(37.05,37.2),(37.86,38.45),(39.2,41.0),(41.7,42.5),(48.1,48.4),(48.88,49.85),(50.4,51.55),(53.38,53.6),(54.48,54.7),(55.0,55.25),(56.88,57.5),(60.0,60.6),(61.6,62.5),(63.5,65.3),(65.6,67.2),(70.35,70.75),(71.5,72.0),(73.2,73.75)]
+FASTS=A.FASTS[:-1]+[(15.1,17.8),(18.2,18.4),(18.7,19.6),(20.2,20.65),(21.9,24.95),(24.95,25.15),(26.1,27.45),(27.3,27.5),(27.9,28.1),(28.55,28.8),(30.48,30.7),(31.5,34.4),(34.6,35.5),(35.85,36.0),(36.5,36.65),(37.05,37.2),(37.86,38.45),(39.2,41.0),(41.7,42.5),(48.1,48.4),(48.88,49.85),(50.4,51.55),(53.38,53.6),(54.48,54.7),(55.0,55.25),(56.88,57.5),(60.0,60.6),(61.6,62.5),(63.5,65.3),(65.6,67.2),(70.35,70.75),(71.5,72.0),(73.2,73.75)]
 PEAK=[(1.56,2.0),(3.2,3.62),(4.95,5.4),(6.02,6.12),(12.78,13.02),(16.6,16.95),(17.2,17.62),(18.74,19.02),(23.6,23.96),(26.8,27.04),(34.66,34.95),(37.5,38.3),(39.45,39.6),(41.9,42.08),(49.05,49.6),(61.8,62.1),(65.75,66.1),(66.7,66.84)]
-def frame2(t):
+GAP=1.10; GA,GB=21.95,22.25
+def src(t): return t if t<GA else GA+(t-GA)*(GB+GAP-GA)/(GB-GA) if t<GB else t+GAP   # reel time -> time of the uncut voice
+def frame2(t0):
+    t=src(t0)
     A.S=A.S or skia.Surface(W,HH); S=A.S; n=1 if whip(t) else 18 if any(a<=t<=b for a,b in PEAK) else 7 if any(a<=t<=b for a,b in FASTS) else 1; acc=None
     for i in range(n):
-        c=S.getCanvas(); c.save(); c.clear(BK); draw(c,min(END-.001,max(0,t+(i/n-.5)*.019*(n>1)))); c.restore(); q=S.toarray(colorType=skia.kRGBA_8888_ColorType).astype(np.float32); acc=q if acc is None else acc+q
+        c=S.getCanvas(); c.save(); c.clear(BK); draw(c,min(END-.001,max(0,src(t0+(i/n-.5)*.019*(n>1))))); c.restore(); q=S.toarray(colorType=skia.kRGBA_8888_ColorType).astype(np.float32); acc=q if acc is None else acc+q
     acc/=n; w=whip(t)
     if w: d=min(abs(t-T) for T,_ in CUTW); v=int(min(700,abs(whip(t+.01)-whip(t-.01)) if d>.02 else 330))|1; acc=np.roll(acc,int(w),1); q=np.concatenate([acc[:,-700:],acc,acc[:,:700]],1); q=cv2.blur(cv2.blur(q,(v,1)),(max(1,v//2)|1,1)); acc=q[:,700:-700]
     a=acc.clip(0,255).astype(np.uint8); c=S.getCanvas(); c.save(); c.drawImage(skia.Image.fromarray(a.copy(),colorType=skia.kRGBA_8888_ColorType),0,0); c.drawImageRect(GR[int(t*25)%5],skia.Rect.MakeWH(W,HH),LIN,None); c.restore(); return S
@@ -323,6 +326,6 @@ if __name__=='__main__':
     if sys.argv[4]=='still':
         for x in sys.argv[5].split(','): frame2(float(x)).makeImageSnapshot().save(OUT+'/n%06.2f.png'%float(x),skia.kPNG)
     else:
-        i,n=int(sys.argv[5]),int(sys.argv[6]); N=int(END*FPS); a,b=N*i//n,N*(i+1)//n; fn=OUT+'/f%03d'%i; p=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','rgba','-s','%dx%d'%(W,HH),'-r',str(FPS),'-i','-','-c:v','libx264','-crf','16','-preset','veryfast','-threads','1','-pix_fmt','yuv420p',fn+'.tmp.mp4'],stdin=subprocess.PIPE)
+        i,n=int(sys.argv[5]),int(sys.argv[6]); N=int((END-GAP)*FPS); a,b=N*i//n,N*(i+1)//n; fn=OUT+'/f%03d'%i; p=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','rgba','-s','%dx%d'%(W,HH),'-r',str(FPS),'-i','-','-c:v','libx264','-crf','16','-preset','veryfast','-threads','1','-pix_fmt','yuv420p',fn+'.tmp.mp4'],stdin=subprocess.PIPE)
         for k in range(a,b): p.stdin.write(frame2(k/FPS).toarray(colorType=skia.kRGBA_8888_ColorType).tobytes())
         p.stdin.close(); p.wait(); os.rename(fn+'.tmp.mp4',fn+'.mp4')

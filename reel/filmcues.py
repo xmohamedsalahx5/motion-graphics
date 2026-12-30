@@ -7,7 +7,7 @@ def coin_(t,g=-22): S.cue(t,S.glass(2350),g); S.cue(t+.05,S.glass(3140),g-3)
 def ticks(a,b,n,g=-26,p=1300,r=1.): [S.cue(a+(b-a)*(i/n)**r,S.click(p+20*i),g,(-.2,.2)[i%2]) for i in range(n)]
 hitw(18.22); S.cue(18.68,swoosh(.5,300,6500,.6),-9); ticks(18.95,19.6,16,-24,900); S.cue(19.42,boom(.6,58),-12); coin_(19.7,-20); S.cue(19.72,slash(.2),-20); S.cue(20.15,swoosh(.55,300,4500,.5),-16)
 for i in range(4): S.cue(20.82+.24*i,S.wood(300+30*i),-16); paperflick(20.82+.24*i,-20)
-S.cue(21.62,boom(.5,66),-13); S.cue(22.74,S.wood(210),-13); hitw(22.76,-14); S.cue(23.45,swoosh(.55,300,8000,.6),-9)
+S.cue(21.62,boom(.5,66),-13); S.cue(23.35,S.wood(210),-13); hitw(23.36,-14); S.cue(23.58,swoosh(.55,300,8000,.6),-9)
 for i in range(7): paperflick(23.98+.105*i,-15); S.cue(24.02+.105*i,S.wood(220+22*i),-21)
 stamp(24.96,-7); S.cue(26.14,zap(.4,900,140),-20); S.cue(26.3,S.bp(S.nz(.18),900,6000)*np.exp(-T(.18)*18),-15); stamp(26.36,-8); S.cue(26.38,S.bp(signal.square(2*np.pi*150*T(.35)),90,1500)*np.hanning(len(T(.35))),-20); S.cue(26.86,swoosh(.5,300,8000,.35),-10)
 for t_,g in((27.35,-10),(27.93,-8),(28.59,-5)): S.cue(t_,boom(1.,44,3),g); S.cue(t_,slash(.2),g-10)

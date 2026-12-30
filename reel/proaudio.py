@@ -1,6 +1,9 @@
 """proaudio.py CUTWAV OUT : voice and sound design for the rebuilt opening (18.3 s), or the whole reel when given its length."""
 import sys, os, subprocess, numpy as np, soundfile as sf; H=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,H+'/../engine'); import sound as S; from scipy import signal
-SR=48000; src,o=sys.argv[1:3]; D=float(sys.argv[3]) if len(sys.argv)>3 else 18.3; v=o+'.voice.wav'; subprocess.run(['ffmpeg','-v','error','-y','-i',src,'-t',str(D),'-ac','1','-af','highpass=f=75,equalizer=f=3500:t=q:w=1.2:g=2,acompressor=threshold=-22dB:ratio=3:attack=6:release=120:makeup=3,loudnorm=I=-15:TP=-2','-ar',str(SR),v],check=True); x,_=sf.read(v); S.cue(0,x,20*np.log10(np.abs(x).max()))
+SR=48000; src,o=sys.argv[1:3]; D=float(sys.argv[3]) if len(sys.argv)>3 else 18.3; v=o+'.voice.wav'; subprocess.run(['ffmpeg','-v','error','-y','-i',src,'-t',str(D),'-ac','1','-af','highpass=f=75,equalizer=f=3500:t=q:w=1.2:g=2,acompressor=threshold=-22dB:ratio=3:attack=6:release=120:makeup=3,loudnorm=I=-15:TP=-2','-ar',str(SR),v],check=True); x,_=sf.read(v); GAP=1.10 if D>20 else 0; full=D
+if GAP:   # the silence before 'May'
+    a,b=int(22.17*SR),int((22.17+GAP)*SR); f_=240; q=np.linspace(0,1,f_); x=np.concatenate([x[:a-f_],x[a-f_:a]*(1-q)+x[b-f_:b]*q,x[b:]]); D-=GAP; _cue=S.cue; S.cue=lambda t,*k,**w:_cue(t if t<21.95 else max(21.95,t-GAP),*k,**w)
+S.cue(0,x,20*np.log10(np.abs(x).max()))
 T=lambda d:np.arange(int(d*SR))/SR
 def boom(d=.9,f=48,drive=2.4): t=T(d); return np.tanh(drive*np.sin(2*np.pi*(f*t+70*(1-np.exp(-t*26))/26*2.2))*np.exp(-t*5.2))+.25*S.bp(S.nz(d),900,5200)*np.exp(-t*60)
 def swoosh(d,a,b,peak=.6,pan=0): return S.air(d,a,b,peak)
