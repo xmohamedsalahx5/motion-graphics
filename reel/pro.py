@@ -95,7 +95,7 @@ def coin(c,cam,p,r,k=1.,blur=0,sh=None):
 def room(kd): return cv2.GaussianBlur(cv2.resize(cv2.imread(MT+'/room_%s.png'%kd),(2560,1440),interpolation=cv2.INTER_CUBIC),(0,0),3).astype(np.float32)/255
 @functools.lru_cache(6)
 def layers(f):   # the frame, him alone with the room's colour taken out of his edges, the thin rim that catches light, and his soft shadow
-    im=Q.grab(f); kd=Q.kind(f); y=cv2.cvtColor(im,cv2.COLOR_BGR2YCrCb); y[...,0]=cv2.bilateralFilter(y[...,0],5,9,3); y[...,1:]=cv2.GaussianBlur(cv2.medianBlur(y[...,1:],5),(0,0),1.2); q=cv2.resize(cv2.cvtColor(y,cv2.COLOR_YCrCb2BGR),(2560,1440),interpolation=cv2.INTER_CUBIC).astype(np.float32)/255; g=cv2.GaussianBlur(q,(0,0),2.2); q=np.clip(q+.30*(q-g),0,1); gr=lambda x:np.clip((x-.5)*1.1+.49,0,1)
+    im=Q.grab(f); kd=Q.kind(f); y=cv2.cvtColor(im,cv2.COLOR_BGR2YCrCb); soft=im.shape[0]<1000; y[...,0]=cv2.bilateralFilter(y[...,0],5,9 if soft else 5,3 if soft else 1.5); y[...,1:]=cv2.GaussianBlur(cv2.medianBlur(y[...,1:],5 if soft else 3),(0,0),1.2 if soft else .8); q=cv2.resize(cv2.cvtColor(y,cv2.COLOR_YCrCb2BGR),(2560,1440),interpolation=cv2.INTER_CUBIC).astype(np.float32)/255; g=cv2.GaussianBlur(q,(0,0),2.2); q=np.clip(q+(.30 if soft else .22)*(q-g),0,1); gr=lambda x:np.clip((x-.5)*1.1+.49,0,1)
     a=cv2.imread(MT+'/%05d.png'%f,0); has=a is not None; a=np.zeros((1440,2560),np.uint8) if a is None else a; a=a.astype(np.float32)/255; A=a[...,None]
     if has: e=((a>.01)&(a<.985))[...,None]; F=np.where(e,np.clip((q-(1-A)*room(kd))/np.maximum(A,.12),0,1),q); inner=cv2.blur(q*(A>.95),(15,15))/np.maximum(cv2.blur((a>.95).astype(np.float32),(15,15)),.02)[...,None]; k=np.clip((.75-A)/.6,0,1); F=np.where(e,F*(1-k)+np.minimum(inner,1)*k,F); F=gr(F)
     else: F=gr(q)

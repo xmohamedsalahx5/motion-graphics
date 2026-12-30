@@ -7,6 +7,6 @@ print(len(N),'frames,',len(K),'keys',flush=True); core=ov.Core(); m=core.compile
 for n,f in enumerate(K):
     fn=O+'/%05d.png'%f
     if os.path.exists(fn): continue
-    im=Q.grab(f); x0=140 if Q.kind(f)=='guest' else 0; q=cv2.resize(im[:,x0:x0+720],(1024,1024),interpolation=cv2.INTER_CUBIC)[:,:,::-1].astype(np.float32)/255; q=((q-[.485,.456,.406])/[.229,.224,.225]).astype(np.float32).transpose(2,0,1)[None]
+    im=cv2.resize(Q.grab(f),(1920,1080),interpolation=cv2.INTER_CUBIC) if Q.grab(f).shape[0]<1080 else Q.grab(f); x0=140 if Q.kind(f)=='guest' else 0; q=cv2.resize(im[:,x0*3//2:x0*3//2+1080],(1024,1024),interpolation=cv2.INTER_AREA)[:,:,::-1].astype(np.float32)/255; q=((q-[.485,.456,.406])/[.229,.224,.225]).astype(np.float32).transpose(2,0,1)[None]
     y=m(q)[0][0,0]; a=1/(1+np.exp(-y)); A=np.zeros((1440,2560),np.uint8); A[:,x0*2:x0*2+1440]=(cv2.resize(a,(1440,1440),interpolation=cv2.INTER_CUBIC).clip(0,1)*255).astype(np.uint8); cv2.imwrite(fn+'.t.png',A); os.rename(fn+'.t.png',fn)
 print('done')
