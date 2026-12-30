@@ -17,7 +17,7 @@ For a new video make a new folder beside `reel/` and copy the engine files there
 
 ## The look
 - **Colours:** yellow (255,240,20), ink (18,18,20), paper (240,237,228), red (236,44,36) for loss, green only for money. Nothing else without a reason.
-- **Type:** Thmanyah Black for Arabic headline words, Graphik for white text, numbers and English. Small white words arrive with the voice; the key word is large, yellow, glowing, rises from below out of a blur. One or two yellow words at a time, at about y 1580.
+- **Type:** Thmanyah Black for Arabic headline words, Graphik for white text, numbers and English. Small white words arrive with the voice; the key word is large, yellow, glowing, rises from below out of a blur. One or two yellow words at a time, at about y 1400, with the small white line at about y 1122. Never lower: the user found captions near the bottom unclear.
 - **Speaker:** darkened, half-desaturated room; the graphic sits between the room and the cut-out person. Slow push the whole time, a punch-in on key words.
 - **Rhythm:** alternate the dark studio with bright scenes (paper, yellow, green, red). An insert stays 2.5 to 7 seconds and keeps developing with each spoken word.
 - **A scene is an idea, not an illustration of a noun.** "Made for you to beat" became a match between you and the card. Reuse characters: the "إنت" card returns when he builds himself, turns 360 degrees and joins the money at the end.
@@ -36,7 +36,9 @@ What the user rejected: grey primitive 3D objects, tile transitions, footage tha
 ## Commands
 ```bash
 PY=WORKDIR/v/bin/python; cd reel
-seq 0 3 | xargs -P4 -I{} $PY matte.py SRC WORKDIR/rvm.onnx WORKDIR/matte {} 4        # cut-out, about 3 min
+$PY matte_hq.py SRC WORKDIR/biref-lite.onnx WORKDIR/key 2 0                            # cut-out keys, about 45 min for 75 s; run alone in background
+$PY refine.py SRC WORKDIR/key WORKDIR/matte -1 1                                      # the empty room of each angle
+seq 0 3 | xargs -P4 -I{} $PY refine.py SRC WORKDIR/key WORKDIR/matte {} 4             # steady edges on every frame
 $PY film.py SRC WORKDIR/matte OUT still 3.4,8.1,20                                    # look at frames first
 seq 0 59 | xargs -P4 -I{} $PY film.py SRC WORKDIR/matte WORKDIR/parts part {} 60      # 15 to 20 min for 75 s; run in background
 $PY proaudio.py CUT.wav OUT.wav 74.74
@@ -54,3 +56,7 @@ Join the parts with the ffmpeg concat demuxer, then encode at crf 21, maxrate 9M
 
 ## Notes from the user
 Add each correction the user makes here, so it holds for the next reel.
+- Captions sit on the chest, not at the bottom of the frame.
+- Cut long silences inside a sentence, even in the middle of an insert (`GAP` in `film.py` and `proaudio.py`).
+- A cheap cut-out is the first thing the user notices. Use `matte_hq.py` + `refine.py`, not `matte.py`, and look at hair, beard, fingers and the mic at full size. `SHOW` in `matte_hq.py` lists the reel times where graphics pass behind the speaker; redo it for each video.
+- Get the 1080p source before starting: a heavily compressed file spoils both face and edges.
