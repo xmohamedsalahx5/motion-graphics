@@ -135,8 +135,9 @@ RIP = None
 def rip():
     q = np.random.default_rng(8); y = np.arange(-40, H + 60, 14.); x = 600 - (y / H - .5) * 260 + np.cumsum(q.normal(0, 5, len(y))) * .6 + q.normal(0, 7, len(y)); return list(zip(x.tolist(), y.tolist()))
 RIP = rip()
-def scene7(p, t, d):
-    c = p.c; k = ramp(t, 28.8, DUR); z = 1.16 - .16 * eo(ramp(t, 28.8, 30), 3) + .09 * es(ramp(t, 30, DUR)); c.save(); c.translate(W / 2, H / 2); c.scale(z, z); c.translate(-W / 2 - 10 * math.sin(t), -H / 2 + 26 * k); c.drawImage(BG[1], -610, -690, SO); j = rnd('s7', int(d * 12)); J = lambda a=1.: float(j.uniform(-a, a))
+END7 = 769 / 24
+def naf_world(p, d):
+    c = p.c; c.drawImage(BG[1], -610, -690, SO); j = rnd('s7', int(d * 12)); J = lambda a=1.: float(j.uniform(-a, a))
     u = back(ramp(d, 29.1, 29.7), 1.1); p.put(S_re3, 1000 + (1 - u) * 900, 1120, 1, -10 + J(.1), 10); p.put(S_m2, -60 - (1 - u) * 900, 330, 1, 20 + J(.1), 10)
     u = back(ramp(d, 29.3, 29.9), 1.6)
     if d > 29.3: p.put(RAYS, 540, 640, .7 + .3 * u, d * 5 // .5 * .5, 0, max(0, min(1, u)))
@@ -147,7 +148,8 @@ def scene7(p, t, d):
         q = skia.Path(); q.moveTo(-80, 1180); q.cubicTo(20, 1100, 83, 960, 64.7, 706.8); q.arcTo(skia.Rect.MakeLTRB(60, 160, 1020, 1120), 172, 196, False); q.cubicTo(980, 930, 1060, 1060, 1200, 1100); p.thread(q, 15, lift=8, t=max(.01, es(f)))
     u = back(ramp(d, 29.0, 29.65), 1.25)
     if d > 28.98: p.put(NAF, 545 + J(.6), 860 + (1 - u) * 1200 + J(.6), .62, 1.5 + 1.1 * math.sin(d * 1.2) - (1 - u) * 8, 26)
-    c.restore()
+def scene7(p, t, d):
+    c = p.c; k = ramp(t, 28.8, END7); z = 1.16 - .16 * eo(ramp(t, 28.8, 30), 3) + .09 * es(ramp(t, 30, END7)); c.save(); c.translate(W / 2, H / 2); c.scale(z, z); c.translate(-W / 2 - 10 * math.sin(t), -H / 2 + 26 * k); naf_world(p, d); c.restore()
     g = ei(ramp(d, 28.84, 29.34), 1.9)
     if d < 29.34:
         im = grab(lambda q: scene6(q, min(t, 28.9), min(d, 28.84)))

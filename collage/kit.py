@@ -11,7 +11,7 @@ THM = sorted((f for f in glob.glob(PRIV + '*') if 'thmanyah' in f.lower() and f.
 DISPLAY = THM[0] if THM else ROOT + '/fonts/MarkaziText.ttf'
 SANS = PRIV + 'GraphikArabic-Bold.otf' if os.path.exists(PRIV + 'GraphikArabic-Bold.otf') else ROOT + '/fonts/IBMPlexSansArabic-Bold.ttf'
 
-@functools.lru_cache(None)
+@functools.lru_cache(8)
 def noise(h, w, s, seed=0):
     r = np.random.default_rng(seed); n = cv2.resize(r.random((max(2, int(h / s)) + 2, max(2, int(w / s)) + 2)).astype('f4'), (w, h), interpolation=cv2.INTER_CUBIC); return n - .5
 def spline(pts, closed=True, n=24):
