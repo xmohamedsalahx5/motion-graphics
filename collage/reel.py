@@ -1,6 +1,6 @@
 """The making-of reel, 1080x1920, cut to the narration.  reel.py still t.. | render a b | sound | mux"""
 import reel_open as RO; from reel_open import *
-D1, EX0, EX1 = 6.0, 28.5, 42.2; EX = EX1 - EX0; HOLD_T = 39.8; X_IN = HOLD_T + D1                     # longer chat; then 13.7 s of the film itself
+D1 = 2.7; EXS = [(39.9, 47.8), (61.5, 67.1), (68.4, 73.2)]; EX = round(sum(b - a for a, b in EXS), 3); HOLD_T = 39.8; X_IN = HOLD_T + D1                     # longer chat; then the liveliest 18 s of the film itself
 DUR = 48.7 + D1 + EX; GAP0, GAP = 33.80, 3.0 + D1                       # the comic pause is opened after this word
 new = lambda T: T if T < 36.7 else T + D1 if T < HOLD_T else T + D1 + EX  # scene clock -> film clock
 live.VW, live.VH = VW, VH; WHT, DK, DK2, PINR, GRN = (255, 255, 255), (27, 27, 28), (52, 52, 54), (230, 0, 35), (52, 168, 83)
@@ -157,40 +157,45 @@ def s7c(c, t):
         if u > 0: q = skia.Path(); q.addPoly([skia.Point(x + (w + 16 * a / 400) * math.cos(math.radians(a - 100)), y + (h - 12 * a / 400) * math.sin(math.radians(a - 100))) for a in np.linspace(0, 400 * u, 60)], False); c.drawPath(q, PT(RED, 1, Style=skia.Paint.kStroke_Style, StrokeWidth=16, StrokeCap=skia.Paint.kRound_Cap, StrokeJoin=skia.Paint.kRound_Join)); v = back(ramp(t, t0 + .14, t0 + .34), 1.8); im(c, pill(tx, RED, CRM, 60), (760, 330, 760)[i], y + (h + 30) * (-1 if i == 0 else 1), max(0, v), 1, (-4, 3, 4)[i]) if v > 0 else None
     slam(c, 'التعديلات', 540, 260, t, 33.08, 99, 330, CRM, -3); cur(c, [(33.0, 1150, 1700), (33.45, 560, 960), (34.2, 560, 960)], t, (33.62,))
 # ---- 8  hours of talking: the designer's own words
-MS = [(('جميل اللي انت عملته', 'لكن فيه كومنتات في', 'الكادرات محتاجة تتظبط'), 1, 33.88), (('القلب محتاج يبقى أكبر',), 1, 35.1), (('سرعة الدم محتاجة', 'تبقى أسرع'), 1, 35.95), (('تمام', 'اللي انت طلبته هيتعمل'), 0, 36.95), (('يا عم بطل غباء بقى', 'واعمل اللي بقولك عليه!'), 2, 37.95), (('خلاص دي آخر مرة', 'مش هغلط الغلطات', 'الغبية دي تاني'), 0, 39.15), (('خلاص فكك من اللي', 'انت عملته أول مرة', 'خلينا نشوف الأوبشن التاني'), 1, 40.3), (('عايزك تظبط الساوند إفكت', 'اللي في الدقيقة 52:1'), 1, 41.5), (('حاضر',), 0, 42.45)]
+MS = [(('جميل اللي انت عملته', 'بس الكادرات تتظبط'), 1, 33.86), (('القلب يبقى أكبر',), 1, 34.56), (('سرعة الدم تبقى أسرع',), 1, 35.12), (('تمام هيتعمل',), 0, 35.72), (('يا عم بطل غباء بقى', 'واعمل اللي بقولك عليه!'), 2, 36.36), (('خلاص دي آخر مرة',), 0, 37.3), (('فكك من أول مرة', 'نشوف الأوبشن التاني'), 1, 37.95), (('ظبط الساوند إفكت', 'اللي في الدقيقة 52:1'), 1, 38.75)]
 def bubble2(L, me, z=74):
     g = [Word(l, SANS, z, None) for l in L]; B = [w.path().computeTightBounds() for w in g]; W_ = max(b.width() for b in B) + 92; lh = z * 1.42; H_ = lh * len(L) + 62; k, tk = ((CRM, BLK), (BLK, CRM), (RED, CRM))[me]
     def f(c):
         c.drawRRect(rr(W_, H_, 50, 22, 4), PT(k)); x = 22 + W_ if me else 22; s = 1 if me else -1; q = skia.Path(); q.moveTo(x - s * 50, H_ - 40); q.quadTo(x - s * 6, H_ - 12, x + s * 18, H_ + 4); q.quadTo(x - s * 40, H_ + 12, x - s * 84, H_ - 2); q.close(); c.drawPath(q, PT(k))
         for i, (w, b) in enumerate(zip(g, B)): c.save(); c.translate(22 + W_ - 46 - b.right(), 4 + 31 + lh * i + z * 1.0); c.drawPath(w.path(), PT(tk)); c.restore()
     return Pic(surf(W_ + 44, H_ + 18, f), False)
-MB = [bubble2(l, me, 86 if me == 2 else 74) for l, me, _ in MS]; MY = np.cumsum([0] + [p.h + 30 for p in MB]); OKT = 43.24
+MB = [bubble2(l, me, 86 if me == 2 else 74) for l, me, _ in MS]; MY = np.cumsum([0] + [p.h + 30 for p in MB]); OKT = 39.94
 def s8(c, t):
-    bg(c, (252, 200, 66), (236, 160, 26)); hit = lambda m: m[2] + .1; sh = sum(math.exp(-(t - hit(m)) * 15) * math.sin((t - hit(m)) * 95) * (3.2 if m[1] == 2 else 1) for m in MS if 0 <= t - hit(m) < .6); out = ei(ramp(t, 44.28, 44.7), 2.2)
-    slam(c, 'ساعات من الرغي', 540, 300 + 6 * sh, t, 33.78, OKT - .14, 260, BLK, -2); slam(c, 'خلصنا!', 540, 300, t, OKT, 44.3, 300, BLK, -3); up = 0.
+    bg(c, (252, 200, 66), (236, 160, 26)); hit = lambda m: m[2] + .1; sh = sum(math.exp(-(t - hit(m)) * 15) * math.sin((t - hit(m)) * 95) * (3.2 if m[1] == 2 else 1) for m in MS if 0 <= t - hit(m) < .6); out = ei(ramp(t, 40.98, 41.4), 2.2)
+    slam(c, 'ساعات من الرغي', 540, 300 + 6 * sh, t, 33.78, OKT - .14, 260, BLK, -2); slam(c, 'خلصنا!', 540, 300, t, OKT, 41.0, 300, BLK, -3); up = 0.
     for i, m in enumerate(MS): n = max(0, MY[i + 1] - 1290); p = max(0, MY[i] - 1290); up += (n - p) * eo(ramp(t, m[2] - .06, m[2] + .2), 2)
     c.save(); c.clipRect(skia.Rect.MakeLTRB(0, 452 if out == 0 else 0, VW, VH)) if t > 34 else None; c.translate(9 * sh, 9 * sh)
     for i, (L, me, t0) in enumerate(MS):
         p = MB[i]; y = 480 + MY[i] + p.h / 2 - up; x = 1046 - p.w / 2 if me else 150 + p.w / 2
-        if not me and t0 - .5 < t < t0 + .05:                                                     # the logo is typing
-            v = back(ramp(t, t0 - .5, t0 - .36), 1.5); yy = 480 + MY[i] + 60 - up + (MY[i + 1] - max(MY[i], 1290) if 0 else 0); c.save(); c.translate(260, yy); c.scale(v, v); c.drawRRect(rr(190, 104, 52, -95, -52), PT(CRM)); [c.drawCircle((j - 1) * 46, -12 * max(0, math.sin(t * 14 - j)), 13, PT(ORG)) for j in range(3)]; c.restore()
-        if not me and t > t0 - .5: burst(c, 78, 480 + MY[i] + 62 - up, 56 * back(ramp(t, t0 - .5, t0 - .3), 1.5) * (1 - out), t, 1.2, 1.5 * t, .07)
+        if not me and t0 - .34 < t < t0 + .05:                                                     # the logo is typing
+            v = back(ramp(t, t0 - .34, t0 - .22), 1.5); yy = 480 + MY[i] + 60 - up + (MY[i + 1] - max(MY[i], 1290) if 0 else 0); c.save(); c.translate(260, yy); c.scale(v, v); c.drawRRect(rr(190, 104, 52, -95, -52), PT(CRM)); [c.drawCircle((j - 1) * 46, -12 * max(0, math.sin(t * 14 - j)), 13, PT(ORG)) for j in range(3)]; c.restore()
+        if not me and t > t0 - .34: burst(c, 78, 480 + MY[i] + 62 - up, 56 * back(ramp(t, t0 - .34, t0 - .16), 1.5) * (1 - out), t, 1.2, 1.5 * t, .07)
         if t < t0: continue
         a = ramp(t, t0, t0 + .12); q = max(0, t - t0 - .12); s = (4.5 if me == 2 else 1.9) ** (1 - eo(a, 2)) * (1 - .06 * math.exp(-q * 12) * math.sin(q * 40)); dr = (1.6 if me else -1.4) * math.sin(i * 2.3) + 9 * (1 - a) * (1 if me else -1)
-        if i == 1: s *= 1 + .16 * math.exp(-max(0, t - 35.62) * 3.2) * (1 - math.cos(min(1, max(0, t - 35.52) / .14) * math.pi)) * (t > 35.52)   # "bigger" grows
-        if i == 1: x -= (s - 1) * p.w / 2 if t > 35.5 else 0
+        if i == 1: s *= 1 + .16 * math.exp(-max(0, t - 34.95) * 3.2) * (1 - math.cos(min(1, max(0, t - 34.85) / .14) * math.pi)) * (t > 34.85)   # "bigger" grows
+        if i == 1: x -= (s - 1) * p.w / 2 if t > 34.8 else 0
         if i == 2: x += 1500 * (1 - eo(ramp(t, t0, t0 + .26), 4)); s = 1                              # "faster" shoots in
         if out: g = np.random.default_rng(i); x += ((x - 540) * 2 + g.uniform(-600, 600)) * out; y += ((y - 1000) * 2 - 200) * out; s *= 1 + 2.4 * out; dr += g.uniform(-90, 90) * out
         if y > 2400 or y < 100: continue
         c.save(); c.translate(x, y); c.rotate(dr); c.scale(s, s)
         if me and i == 1: c.translate(p.w / 2, 0); c.translate(-p.w / 2, 0)
-        c.drawImage(p.v[0][0], -p.w / 2, -p.h / 2, LIN, skia.Paint(Alphaf=min(1, a * 3))); tk = back(ramp(t, 42.95 + (i - 4) * .15, 43.15 + (i - 4) * .15), 2)
+        c.drawImage(p.v[0][0], -p.w / 2, -p.h / 2, LIN, skia.Paint(Alphaf=min(1, a * 3))); tk = back(ramp(t, 39.62 + (i - 2) * .14, 39.82 + (i - 2) * .14), 2)
         if tk > 0: X = (-p.w / 2 + 18) if me else (p.w / 2 - 18); Y = -p.h / 2 + 16; c.drawCircle(X, Y, 50 * tk, PT(GRN)); line(c, X - 22 * tk, Y, X - 5 * tk, Y + 18 * tk, 12, WHT); line(c, X - 5 * tk, Y + 18 * tk, X + 24 * tk, Y - 18 * tk, 12, WHT)
         c.restore()
     c.restore()
 # ---- the film itself, full frame, with its own sound
 def teaser(c, t):
-    u = (t - X_IN) / EX; bleed(c, min(2507, int((EX0 + t - X_IN) * 24 + 1e-3)), 540, 960, 1 + .06 * (1 - eo(ramp(t, X_IN, X_IN + .35)))); c.drawRRect(rr(880, 10, 5, 100, 150), PT(BLK, .28)); c.drawRRect(rr(880 * u, 10, 5, 980 - 880 * u, 150), PT(CRM)); c.drawCircle(980 - 880 * u, 155, 15, PT(RED))
+    q = t - X_IN; u = q / EX
+    for a, b in EXS:
+        if q < b - a - 1e-6: break
+        q -= b - a
+    bleed(c, min(2507, int((a + q) * 24 + 1e-3)), 540, 960, 1 + .12 * (1 - eo(ramp(q, 0, .4)))); c.drawRRect(rr(880, 10, 5, 100, 150), PT(BLK, .28)); c.drawRRect(rr(880 * u, 10, 5, 980 - 880 * u, 150), PT(CRM)); c.drawCircle(980 - 880 * u, 155, 15, PT(RED))
+CUTS = [X_IN + sum(b - a for a, b in EXS[:k]) for k in range(len(EXS))]
 # ---- 9  the result, then its place on the profile
 CT = [(38.5, 2380), (38.78, 740), (39.0, 330), (39.2, 1290), (39.4, 1545), (39.6, 2140), (39.8, 2470)]; PX, PY, PW = 540, 1215, 330
 def prof(c, t):
@@ -240,7 +245,7 @@ def s10(c, t):
 # ---- joins
 def draw(c, tn):
     if X_IN <= tn < X_IN + EX: teaser(c, tn); return
-    t = tn if tn < 33.94 else 34. if tn < 44.42 else tn - D1 if tn < X_IN else tn - D1 - EX
+    t = tn if tn < 33.94 else 34. if tn < 38.42 + D1 else tn - D1 if tn < X_IN else tn - D1 - EX
     F = lambda f: (lambda: f(c, t))
     if t < 2.16:
         s1(c, t); g = ei(ramp(t, 1.9, 2.14), 2.2)
@@ -271,7 +276,7 @@ def sound():
     Q = .375; i = 0; t = 2.0; R = (55, 55, 65.4, 49); M = (440, 523, 659, 784, 659, 523)
     while t < DUR - .5:
         if X_IN - .7 < t < X_IN + EX: t += Q; i += 1; continue
-        quiet = 3.95 < t < 5.4 or 33.6 < t < 42.8; f = R[(i // 8) % 4]
+        quiet = 3.95 < t < 5.4 or 33.6 < t < 39.5; f = R[(i // 8) % 4]
         if not quiet:
             raw(t, kick(), -11 if i % 2 == 0 else -17); raw(t + Q / 2, hat(), -25, .25); raw(t, bass(f), -15) if i % 2 == 0 else raw(t + Q / 2, bass(f * 1.5), -19)
             if i % 2: raw(t, clap(), -19)
@@ -295,24 +300,25 @@ def sound():
     for t in (32.1, 32.45, 32.8): C(t, S.rubber(.24, 300, 500), -20); C(t + .16, S.pop(360), -14)
     for j, (m, me, t) in enumerate(MS):
         raw(t + .08, S.pop(520 if me else 760), -9 if me == 2 else -12, .3 if me else -.3); raw(t + .1, S.thud(), -4 if me == 2 else -14)
-        if not me: [raw(t - .42 + k * .13, S.wood(420 + 50 * k), -24, -.4) for k in range(3)]
-    raw(35.55, S.rubber(.35, 120, 260), -17); raw(35.93, S.air(.3, 900, 8000), -12, .5); raw(37.55, riser(.45), -16)
-    for j in range(5): raw(42.95 + j * .15, S.glass(1200 + 110 * j), -21)
-    raw(X_IN - .55, riser(.55), -14); raw(X_IN, S.thud(), -7); raw(X_IN + EX - .1, S.air(.5), -13)
+        if not me: [raw(t - .32 + k * .1, S.wood(420 + 50 * k), -24, -.4) for k in range(3)]
+    raw(34.86, S.rubber(.3, 120, 260), -17); raw(35.1, S.air(.3, 900, 8000), -12, .5); raw(35.96, riser(.45), -16)
+    for j in range(6): raw(39.62 + j * .14, S.glass(1200 + 110 * j), -21)
+    raw(X_IN - .55, riser(.55), -14); [(raw(q, S.thud(), -7), raw(q - .12, S.air(.4, peak=.35), -12)) for q in CUTS]; raw(X_IN + EX - .1, S.air(.5), -13)
     for a, _ in CT[1:]: C(a, S.click(700), -14)
     for _, t in SK: C(t, S.pop(600), -17)
     C(47.46, S.glass(1560), -14); C(47.56, S.glass(2080), -16); S.mix(O + 'reel_bed.wav', DUR)
     bed, sr = _sf.read(O + 'reel_bed.wav'); v = _sf.read(ROOT + '/build/vo/voice_v1.wav')[0]; k = int(GAP0 * sr); k2 = int(36.9 * sr); v = np.concatenate([v[:k], np.zeros(int(GAP * sr)), v[k:k2], np.zeros(int(EX * sr)), v[k2:]]); V = np.zeros(len(bed)); V[:min(len(v), len(V))] = v[:len(V)]
-    e = uniform_filter1d(maximum_filter1d(np.abs(V), int(.12 * sr)), int(.1 * sr)); d = 1 - .62 * np.clip(e / .12, 0, 1); x = V[:, None] + bed * (d * .62)[:, None]; m = _sf.read(O + 'film2.wav')[0][int(EX0 * sr):int(EX1 * sr)]; n_ = len(m); f_ = np.minimum(1, np.minimum(np.arange(n_) / (.04 * sr), (n_ - np.arange(n_)) / (.25 * sr))); x[int(X_IN * sr):int(X_IN * sr) + n_] += 1.3 * m * f_[:, None]
+    e = uniform_filter1d(maximum_filter1d(np.abs(V), int(.12 * sr)), int(.1 * sr)); d = 1 - .62 * np.clip(e / .12, 0, 1); x = V[:, None] + bed * (d * .62)[:, None]; w_ = _sf.read(O + 'film2.wav')[0]
+    for q, (a, b) in zip(CUTS, EXS): m = w_[int(a * sr):int((b + .05) * sr)]; n_ = len(m); f_ = np.minimum(1, np.minimum(np.arange(n_) / (.03 * sr), (n_ - np.arange(n_)) / ((.25 if b == EXS[-1][1] else .05) * sr))); k = int(q * sr); x[k:k + n_] += 1.3 * m * f_[:, None]
     for _ in range(4):
         p = O + 'reel_mix.wav'; _sf.write(p, x, sr, subtype='PCM_24'); L = float(re.findall(r'I:\s+(-?[\d.]+) LUFS', subprocess.run(['ffmpeg', '-hide_banner', '-nostats', '-i', p, '-af', 'ebur128', '-f', 'null', '-'], capture_output=True, text=True).stderr)[-1]); x = np.tanh(x * 10 ** ((-14 - L) / 20) / .84) * .84
     on = e > .05; r_ = lambda a: 20 * np.log10(np.sqrt((a ** 2).mean())); print('LUFS', L, 'voice over bed dB', r_(V[on]) - r_((bed * (d * .62)[:, None]).mean(1)[on]), 'gap silent', np.abs(V[int((GAP0 + .05) * sr):int((GAP0 + GAP) * sr)]).max())
 FL = ((20.45, .0), (29.86, .5), (38.72, .3), (47.6, .25))
 def frame(t, n=9):
-    if X_IN + .4 < t < X_IN + EX - .03: n = 1
+    if X_IN < t < X_IN + EX - .03 and min(abs(t - q - .22) for q in CUTS) > .24: n = 1
     acc = np.zeros((VH, VW, 3), 'f4')
     for k in range(n): s = skia.Surface(VW, VH); draw(s.getCanvas(), min(DUR - .001, t + k / n * .5 / FPS)); acc += s.toarray(colorType=skia.kRGBA_8888_ColorType)[..., :3]
-    a = acc / n; fl = sum(max(0, 1 - abs(t - new(q)) / .08) * g for q, g in FL) + .6 * max(0, 1 - abs(t - X_IN) / .1); a = a + (255 - a) * min(.7, fl); return np.clip(a + np.random.default_rng(int(t * FPS)).normal(0, 1.6, (VH, VW, 1)), 0, 255).astype('u1')
+    a = acc / n; fl = sum(max(0, 1 - abs(t - new(q)) / .08) * g for q, g in FL) + max(.55 * max(0, 1 - abs(t - q) / .1) for q in CUTS); a = a + (255 - a) * min(.7, fl); return np.clip(a + np.random.default_rng(int(t * FPS)).normal(0, 1.6, (VH, VW, 1)), 0, 255).astype('u1')
 if __name__ == '__main__':
     gc.collect(); gc.freeze(); N = 4
     def par(f, J):
