@@ -208,11 +208,11 @@ def worldE(p, t, d):
     bit(p, S_m2, 160, 620, 1.1, 14, d, 73.3, -900, 0, 20, 10, J=J); popb(p, D_bm, 560, 560, 1, J(.3), d, 73.35); bit(p, LIB, 540, 760, .84, .3 * math.sin(d), d, 76.25, 0, 1700, 4, 22, .7, 1., J)
     m2 = es(ramp(d, 73.3, 73.85)); o = ei(ramp(d, 76.2, 76.6), 2); slam(p, C1924, 540 - 285 * m2 - 800 * o, 830 - 500 * m2, 1.08 - .6 * m2, -2 - 7 * m2 + 2 * math.sin(d * 2), d, 72.12, 2.2)
     u = ramp(d, 73.45, 74.9); st = (d - 73.45) * 9; w = (1 - ramp(d, 74.7, 75.1)); k = es(ramp(t, 76.2, 77.0)); sc = .86 - .24 * k - .05 * m
-    if d >= 73.4: p.put(BACK, -420 + 960 * eo(u, 1.6) + J(.6), 1000 + 200 * k - abs(math.sin(st)) * 30 * w + J(.6), sc, 4.5 * math.sin(st) * w + .9 * math.sin(d * 1.6), 26)
+    if d >= 73.4 and g <= .35: p.put(BACK, -420 + 960 * eo(u, 1.6) + J(.6), 1000 + 200 * k - abs(math.sin(st)) * 30 * w + J(.6), sc, 4.5 * math.sin(st) * w + .9 * math.sin(d * 1.6), 26)
     c.restore(); return 540, H / 2 + (765 - (y + (690 - y) * m)) * z, z
 def sceneEF(p, t, d):
     X, Y, z = worldE(p, t, d); g = ramp(t, 77.72, 78.25)
-    if g > 0: w, h = 62 * math.exp(2.9 * ei(g, 1.4)), 110 * math.exp(2.9 * ei(g, 1.4)); q = skia.Path(); q.addRoundRect(skia.Rect.MakeLTRB(X - w, Y - h, X + w, Y + h * 3), w, w); iris(p, q, g, lambda: worldF(p, t, d), 6 + 12 * g)
+    if g > 0: w, h = 62 * math.exp(2.9 * ei(g, 1.4)), 110 * math.exp(2.9 * ei(g, 1.4)); q = skia.Path(); q.addRoundRect(skia.Rect.MakeLTRB(X - w, Y - h, X + w, Y + h * 3), w, w); iris(p, q, g, lambda: worldF(p, t, d), 6 + 12 * g); e = ei(ramp(g, .35, 1), 1.5); p.put(BACK, X, H / 2 + (1200 - (765 - (Y - H / 2) / z)) * z + 1300 * e, (.62 - .05 * es(g)) * z * (1 + .25 * e), .9 * math.sin(d * 1.6), 26)   # he stands before the door and walks in
 # ---- world F : the manuscript in Berlin
 camF = CAM((77.7, 1.25, 560, 860), (78.5, 1.0, 540, 940), (80.9, 1.1, 540, 900), (81.8, 1.05, 540, 920), (82.6, 1.32, 500, 780, 8), (83.35, 1.28, 510, 810, 5), (83.9, 1.0, 540, 930), (85.1, 1.08, 540, 920))
 def worldF(p, t, d):
