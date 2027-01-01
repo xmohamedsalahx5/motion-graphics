@@ -59,40 +59,32 @@ def s3(c, t):
         slam(c, 'عملته إزاي', 540, 330, t, 6.1, 6.95, 250, BG_, -3)
         for i in range(3): e = ramp(t, 5.7 + i * .06, 5.85 + i * .06); d = (t * 3 - i * .33) % 1; x = 640 - i * 100; q = skia.Path(); q.addPoly([skia.Point(x - 40, 540), skia.Point(x + 40, 485), skia.Point(x + 40, 595)], True); c.drawPath(q, PT(INK, e * (.35 + .65 * (1 - d)))) if t < 6.95 else None
 # ---- 4  the idea and the script
-LN = [('قلبك لازم يبقى مخرم؟', 1.), ('الطب صدق كده قرون طويلة', .9), ('لحد ما ابن النفيس قال لأ', .95), ('الدم له طريق تاني', .7)]
-def doc(ttl, k, tk, L):
-    def f(c): c.drawRRect(rr(820, 600, 56), PT(k)); put_ar(c, ttl, 750, 190, 170, tk, 'r', DISPLAY); [put_ar(c, l, 750, 320 + i * 84, 52, tk) for i, l in enumerate(L)]
-    return Pic(surf(820, 600, f))
-D_ID = doc('الفكرة', YEL, BLK, ('حكاية الدورة الدموية', 'بستايل كولاج وثائقي', 'وابن النفيس هو البطل')); D_SC = doc('الاسكريبت', CRM, BLK, [l for l, _ in LN])
 def gpt_top(c, t, t0, y1=250, r1=62): u = back(ramp(t, t0, t0 + .32), 1.5); m = eio(ramp(t, t0 + .42, t0 + .85)); logo(c, GPT, 540, 860 + (y1 - 860) * m, (270 + (r1 - 270) * m) * u, 200 * eo(ramp(t, t0, t0 + .9)) + 14 * t)
+CAP = ROOT + '/build/cap/'; capt = lambda n: sk(cv2.cvtColor(cv2.imread(CAP + n), cv2.COLOR_BGR2RGBA)).withDefaultMipmaps()
+CHAT, PAGE, ASK = capt('chat.jpg'), Pic(capt('pins.jpg'), False), capt('ask.png')                       # the designer's own recordings, stitched into pages
+def chatwin(t):
+    """the real conversation in a clean window, scrolled smoothly"""
+    W, H = 1040, 1290; y = 250 + 60 * (t - 7.8) + 900 * eio(ramp(t, 8.55, 9.1)) + 760 * eio(ramp(t, 9.72, 10.16)); k = W / 980
+    def f(c):
+        c.clipRRect(rr(W, H, 54), True); c.drawRect(skia.Rect.MakeWH(W, H), PT((24, 24, 24))); c.save(); c.translate(0, 120); c.scale(k, k); c.drawImage(CHAT, 0, -y, LIN); c.restore(); c.drawRect(skia.Rect.MakeWH(W, 120), PT((44, 44, 46))); logo(c, GPT, W - 74, 60, 34, 120 * t); put_ar(c, 'شات جي بي تي', W - 130, 76, 46, WHT)
+        for i, q in enumerate(((237, 106, 94), (245, 191, 79), (98, 197, 84))): c.drawCircle(60 + i * 44, 60, 13, PT(q))
+        c.drawRRect(rr(W - 4, H - 4, 52, 2, 2), PT(WHT, .25, Style=skia.Paint.kStroke_Style, StrokeWidth=4))
+    return Pic(surf(W, H, f), False)
 def s4(c, t):
-    bg(c, DK2, DK, .5, .3); k = eio(ramp(t, 9.5, 9.85)); gpt_top(c, t, 7.02); c.save(); c.translate(540, 960); c.scale(1 + .025 * (t - 7), 1 + .025 * (t - 7)); c.translate(-540, -960 - 60 * k)
-    u = back(ramp(t, 7.84, 8.08), 1.5); a = 1 - .85 * k
-    if u > 0: c.save(); c.translate(1000, 470); c.scale(u, u); i = pill('عايز فكرة فيديو عن ابن النفيس', (74, 74, 78), WHT, 58); c.drawImage(i, -i.width(), -60, LIN, skia.Paint(Alphaf=a)); c.restore()
-    if t > 8.2: logo(c, GPT, 955, 700, 40, 160 * t if t < 9.6 else 0, WHT, a)
-    for i, (l, _) in enumerate(LN):
-        n = int(len(l) * ramp(t, 8.34 + i * .30, 8.66 + i * .30)); 
-        if n: c.saveLayerAlpha(None, int(255 * a)); put_ar(c, l[:n], 1000, 840 + i * 118, 66, WHT); c.restore()
-    c.restore()
-    if t > 9.5:
-        cam = Cam(0, 0, -1500 - 60 * (t - 9.6), .05 * math.sin(t * 2)); u = back(ramp(t, 9.55, 9.85), 1.5); v = back(ramp(t, 9.96, 10.26), 1.5); L = [(D_ID, (30 - 20 * v, -300 * (1 if u < 1 else 1) - 60 * v, 900 * (1 - u) + 120 * v), .98, rot(.3 * (1 - u) + .10, 0, -.06))]
-        if v > 0: L.append((D_SC, (0, 310, -60 - 800 * (1 - v)), 1., rot(-.10, 0, .05 + .4 * (1 - v))))
-        cards(c, cam, L) if u > 0 else None
+    bg(c, (76, 76, 82), DK, .5, .55); m = ei(ramp(t, 7.62, 7.86), 2); gpt_top(c, t, 7.02, 860, 270) if m <= 0 else logo(c, GPT, 540, 860 - 1600 * m, 270, 200 + 14 * t + 200 * m)
+    u = back(ramp(t, 7.64, 8.02), 1.15)
+    if u > 0: cam = Cam(0, 0, -1500 + 60 * es(ramp(t, 8.6, 9.5)) + 20 * (t - 7.7), 0); card(c, cam, chatwin(t), (0, 190 + 1700 * (1 - u), 60), .93, rot(.11 * math.sin(t * 2.1) + .5 * (1 - u), -.5 * (1 - u), -.025 + .02 * math.sin(t * 2)))
+    slam(c, 'شات جي بي تي', 540, 290, t, 8.46, 9.48, 300, WHT, -3); slam(c, 'الفكرة', 540, 290, t, 9.62, 9.92, 340, YEL, -3); slam(c, 'الاسكريبت', 540, 290, t, 10.0, 99, 330, WHT, -3)
 # ---- 5  the hunt for a reference
 def wall(c, t, dim, hunt=True):
-    cam = Cam(120 * math.sin(t * .7), 260 * (t - 10.5), -1500 + 130 * math.sin(t), -.14 + .05 * math.sin(t), 0, .09); L = []
-    for j in range(-2, 9):
-        for i in range(-1, 2): n = (i * 5 + j * 7) % 12; L.append((PINS[n], (i * 470, j * 640 - 760 + i * 210 + 190 * (i == 0), 0), 1., rot(0)))
-    cards(c, cam, L); c.drawRect(skia.Rect.MakeWH(VW, VH), PT((70, 4, 12), dim)) if dim > 0 else None
-def s5a(c, t): bg(c, (200, 24, 36), (96, 8, 16)); wall(c, t, .62 * es(ramp(t, 11.75, 12.0)) * (1 - ramp(t, 12.9, 13.1))); cur(c, [(10.75, 1100, 1500), (11.1, 330, 700), (11.4, 780, 1100), (11.7, 380, 1350), (12.0, 900, 1700), (12.3, 1300, 2100)], t); slam(c, 'الريفرنس', 540, 860, t, 11.98, 12.68, 380)
+    """the real board"""
+    u = ramp(t, 10.45, 13.1); z = 1.62 + .5 * eio(ramp(t, 11.0, 11.4)) - .42 * eio(ramp(t, 11.5, 11.85)); cx = 1530 - 190 * eio(ramp(t, 10.95, 11.4)) + 110 * eio(ramp(t, 11.5, 11.9)); cy = 640 + 110 * u + 200 * eio(ramp(t, 11.45, 11.95)); cam = Cam(0, 0, -1500, .012 * math.sin(t * 1.5), 0, .02 * math.sin(t * 1.1)); c.drawRect(skia.Rect.MakeWH(VW, VH), PT(WHT)); card(c, cam, PAGE, ((945 - cx) * z, (806 - cy) * z, 0), z); c.drawRect(skia.Rect.MakeWH(VW, VH), PT((70, 4, 12), dim)) if dim > 0 else None
+def s5a(c, t): bg(c, (200, 24, 36), (96, 8, 16)); wall(c, t, .72 * es(ramp(t, 11.75, 12.0)) * (1 - ramp(t, 12.9, 13.1))); cur(c, [(10.75, 1100, 1500), (11.1, 330, 700), (11.4, 780, 1100), (11.7, 380, 1350), (12.0, 900, 1700), (12.3, 1300, 2100)], t); slam(c, 'الريفرنس', 540, 860, t, 11.98, 12.68, 380)
 def s5b(c, t):
-    m = eio(ramp(t, 13.42, 13.78)); u = back(ramp(t, 12.9, 13.2), 1.5); wall(c, t, .0) if 0 else None; c.drawRect(skia.Rect.MakeWH(VW, VH), PT(PINR)); wall2(c, t); y = 900 - 120 * m; R = (300 + (76 - 300) * m) * u; w = 940 * back(ramp(t, 13.5, 13.85), 1.1); z = 1 + .05 * ramp(t, 13.8, 14.9)
+    m = eio(ramp(t, 13.42, 13.78)); u = back(ramp(t, 12.9, 13.2), 1.5); wall(c, t, 0); c.drawRect(skia.Rect.MakeWH(VW, VH), PT(PINR, .9 - .12 * ramp(t, 13.5, 14.0))); y = 900 - 120 * m; R = (300 + (76 - 300) * m) * u; w = 940 * back(ramp(t, 13.5, 13.85), 1.1); z = 1 + .05 * ramp(t, 13.8, 14.9)
     c.save(); c.translate(540, y); c.scale(z, z)
     if w > 10: soft(c, 0, 0, w, 190, 95, .35); c.drawRRect(rr(w, 190, 95, -w / 2, -95), PT(WHT)); n = int(10 * ramp(t, 13.98, 14.62)); X = 400 - (put_ar(c, 'كولاج آرت'[:n], 400, 30, 84, BLK) + 18 if n else 0); c.drawRRect(rr(7, 96, 3, X - 7, -48), PT(PINR)) if t > 13.85 and (t % .4 < .25 or n < 9) else None
     x = -375 * m; c.drawCircle(x, 0, R * 1.0, PT(WHT)); logo(c, PIN, x, 0, R * 1.02, -360 * (1 - eo(ramp(t, 12.9, 13.5))), PINR); c.restore(); cur(c, [(14.0, 1150, 1700), (14.6, 200, 810), (15.2, 200, 810)], t, (14.72,))
-def wall2(c, t):
-    u = eo(ramp(t, 14.72, 15.2)); cam = Cam(0, 0, -1500 - 200 * u, 0, 0, -.05)
-    for i in range(6): a = i / 6 * 6.283 + .4 + .25 * t; r = 760 + 120 * math.sin(t + i) + 2400 * ei(ramp(t, 14.78, 15.1), 2); card(c, cam, PINS[i * 2], (r * .78 * math.cos(a), 60 + r * 1.15 * math.sin(a), 250), .8, rot(-.3 * math.cos(a), 0, .2 * math.sin(a * 2)))
 import soundfile as _sf; _x = _sf.read(O + 'film2.wav', dtype='float32')[0].mean(1)[:12 * 48000]; ENV = np.sqrt((_x[:len(_x) // 800 * 800].reshape(-1, 800) ** 2).mean(1)); ENV = ENV / np.percentile(ENV, 97); STX = (0, 1500, 3000)
 def s5c(c, t):
     g = (es(ramp(t, 15.0, 16.2)) * .05 + eio(ramp(t, 16.18, 16.6)) * .95) * 1. + (eio(ramp(t, 17.28, 17.7))); X = 1500 * g; z = 1 - .22 * (math.sin(math.pi * ramp(t, 16.18, 16.6)) + math.sin(math.pi * ramp(t, 17.28, 17.7))); bg(c, (252, 246, 232), (238, 226, 200)); c.save(); c.translate(540, 960); c.scale(z, z); c.rotate(-2 * math.sin(math.pi * ramp(t, 16.18, 16.6)) * 3); c.translate(-X, 0)
@@ -127,9 +119,11 @@ GEN = [(mosaic(p, 5), mosaic(p, 14), p) for p in WALL]
 def s6b(c, t):
     bg(c, DK2, DK, .5, .3); cam = Cam(0, 90, -1500 - 250 * es(ramp(t, 20.9, 22.5)), .035 * math.sin(t * 1.9), 0, .04 - .04 * (t - 20.8)); L = []; fl = ei(ramp(t, 22.62, 22.98), 2)
     for n in range(12):
-        t0 = 20.86 + n * .125; u = back(ramp(t, t0, t0 + .2), 1.3)
+        t0 = 21.36 + n * .092; u = back(ramp(t, t0, t0 + .2), 1.3)
         if u <= 0: continue
         i, j = (1, 0, 2)[n % 3] - 1, n // 3; q = t - t0; p = GEN[n][0 if q < .16 else 1 if q < .3 else 2]; pu = .06 * max(0, 1 - abs(q - .32) / .1); L.append((p, (i * 352 * (1 - fl), (j * 408 - 110) * (1 - fl) + 60 * fl, 0 - 250 * fl * (n % 4)), (.9 * (420 / p.w) * min(1, 560 / p.h)) * u * (1 + pu) * (1 - .0 * fl) * .74, rot(.5 * (1 - min(1, u)), 0, (n - 6) * .03 * fl)))
+    o = ei(ramp(t, 21.28, 21.48), 2); q = back(ramp(t, 20.8, 20.98), 1.5)
+    if q > 0 and o < 1: c.save(); c.translate(540, 900 - 900 * o); c.rotate(-2); c.scale(1.5 * q, 1.5 * q); c.clipRRect(rr(652, 80, 24, -311, -39), True); c.drawImage(ASK, -344, -53, LIN); c.restore()
     cards(c, cam, L); c.drawRect(skia.Rect.MakeWH(VW, 560), skia.Paint(Shader=skia.GradientShader.MakeLinear([skia.Point(0, 300), skia.Point(0, 560)], [col(DK), col(DK, 0.)]))); logo(c, GPT, 540, 190, 62 * back(ramp(t, 20.84, 21.1), 1.6), 90 * t); slam(c, 'المشاهد', 540, 385, t, 21.5, 22.7, 300, WHT, -2)
 # ---- 7  moving it
 KF = [(130, 1500), (380, 1500), (380, 700), (560, 700), (760, 700), (700, 1180), (960, 1180)]
@@ -265,11 +259,11 @@ def sound():
     for t, d in ((1.9, .4), (3.98, .5), (5.42, .5), (6.9, .45), (10.42, .5), (12.72, .5), (14.84, .5), (16.16, .5), (17.26, .5), (20.76, .4), (22.6, .6), (24.9, .45), (28.9, .5), (33.64, .4), (38.3, .6), (39.84, .6), (42.45, .6), (45.0, .5), (47.1, .6)): C(t, S.air(d), -14, .4 * math.sin(t * 9))
     for a, b, k in ((2.62, 3.40, 30), (13.98, 14.62, 10), (46.0, 46.36, 4)):
         for j in range(k): C(a + j * (b - a) / k, S.click(1050 + 140 * (j % 3)), -19, .2)
-    for j in range(40): C(8.34 + j * .031, S.click(1900 + 200 * (j % 2)), -29, -.2)
+    C(8.55, S.air(.5), -16); C(9.72, S.air(.4), -16); C(11.0, S.air(.4), -17, .3); C(11.5, S.air(.45), -17, -.3); C(20.84, S.pop(560), -13); C(8.57, S.thud(), -12); C(9.73, S.thud(), -11); C(10.11, S.thud(), -10)
     for j in range(22): C(5.5 + 1.4 * (j / 22) ** .8, S.click(500 + 45 * j), -18, .5 * math.sin(j))
-    C(7.05, S.glass(880), -19); C(9.55, S.pop(420), -14); C(9.96, S.pop(520), -14); C(7.86, S.pop(620), -15); C(25.0, S.glass(988), -18); C(20.4, S.glass(1320), -15); C(18.95, riser(.42), -14); C(29.1, riser(.74), -15); C(38.0, riser(.45), -17)
+    C(7.05, S.glass(880), -19); C(7.64, S.air(.4), -15); C(25.0, S.glass(988), -18); C(20.4, S.glass(1320), -15); C(18.95, riser(.42), -14); C(29.1, riser(.74), -15); C(38.0, riser(.45), -17)
     for j in range(5): C(19.95 + j * .05, S.pop(420 + 70 * j), -19)
-    for j in range(12): C(20.86 + j * .125, S.pop(500 + 50 * (j % 5)), -19, .5 * math.sin(j * 2))
+    for j in range(12): C(21.36 + j * .092, S.pop(500 + 50 * (j % 5)), -19, .5 * math.sin(j * 2))
     for g in GULP: C(g[0] + .58, S.pop(300 + 30 * GULP.index(g)), -13); C(g[0] + .1, S.air(.5, peak=.9), -24)
     for j in range(7): C(29.0 + j * .045, S.wood(180 + 25 * j), -17)
     for t in (32.1, 32.45, 32.8): C(t, S.rubber(.24, 300, 500), -20); C(t + .16, S.pop(360), -14)
