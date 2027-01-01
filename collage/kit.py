@@ -1,5 +1,5 @@
 """Paper collage kit: engraved shapes, torn white edges, shadows, thread, ink type."""
-import sys, os, functools
+import sys, os, functools, glob
 import numpy as np, cv2, skia
 from scipy import ndimage as ndi
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, ROOT + '/engine')
@@ -7,7 +7,8 @@ from type_ar import Word
 W, H = 1080, 1920
 BONE, INK, BLOOD, SLATE, OCHRE, WHITE = (234, 222, 196), (30, 24, 21), (190, 22, 28), (44, 74, 88), (214, 156, 48), (250, 246, 236)
 PRIV = ROOT + '/fonts/private/'
-DISPLAY = PRIV + 'ThmanyahSerifDisplay-Black.otf' if os.path.exists(PRIV + 'ThmanyahSerifDisplay-Black.otf') else ROOT + '/fonts/MarkaziText.ttf'
+THM = sorted((f for f in glob.glob(PRIV + '*') if 'thmanyah' in f.lower() and f.lower().endswith(('.otf', '.ttf'))), key=lambda f: ('display' not in f.lower(), 'black' not in f.lower(), 'bold' not in f.lower()))
+DISPLAY = THM[0] if THM else ROOT + '/fonts/MarkaziText.ttf'
 SANS = PRIV + 'GraphikArabic-Bold.otf' if os.path.exists(PRIV + 'GraphikArabic-Bold.otf') else ROOT + '/fonts/IBMPlexSansArabic-Bold.ttf'
 
 @functools.lru_cache(None)
